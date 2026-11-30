@@ -337,4 +337,36 @@
     <string name="page_arrow_previous">Previous page</string>
     <string name="page_arrow_next">Next page</string>
     <string name="selection_more">More</string>
+    <!-- ============================================================ -->
+    <!-- Habits put in order and archived; a habit's days by week, month and year -->
+
+    <!-- Under "Add a habit" on Today: opens the page where habits are moved up and down -->
+    <string name="today_arrange">Arrange habits</string>
+    <string name="arrange_title">Habits</string>
+    <!-- Screen-reader labels of the two arrows beside a habit: "Move Walk up" -->
+    <string name="cd_move_up">Move %1$s up</string>
+    <string name="cd_move_down">Move %1$s down</string>
+    <string name="arrange_archive_hint">To archive a habit, open it.</string>
+    <!-- The heading over the archived habits, and the word on an archived habit's own page -->
+    <string name="arrange_archived">Archived</string>
+    <!-- Beside an archived habit: puts it back on Today -->
+    <string name="arrange_bring_back">Bring back</string>
+    <string name="habit_archive">Archive this habit</string>
+    <string name="habit_archive_note">It leaves Today. Its history is kept.</string>
+    <string name="habit_unarchive">Bring back to Today</string>
+    <string name="habit_unarchive_note">Archived. Its history is kept.</string>
+    <!-- How much of a habit's history is shown at once -->
+    <string name="span_week">Week</string>
+    <string name="span_month">Month</string>
+    <string name="span_year">Year</string>
+    <!-- Over the seven days of a week: "Week of 12 Oct 2026" -->
+    <string name="span_week_title">Week of %1$s</string>
+    <string name="cd_previous_week">Previous week</string>
+    <string name="cd_next_week">Next week</string>
+    <string name="cd_previous_year">Previous year</string>
+    <string name="cd_next_year">Next year</string>
+    <!-- Under the year of small squares -->
+    <string name="stats_year_key">A black square is a day done, an empty one a day not done, a dash a rest day. A press on a month opens it.</string>
+    <!-- Screen-reader label of one month in the year: "October 2026, 18 days" -->
+    <string name="year_month_said">%1$s, %2$s</string>
 </resources>

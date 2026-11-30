@@ -42,6 +42,9 @@ object Words {
     /** "Sat 17 Oct". */
     fun shortDay(day: LocalDate): String = pattern("EEEdMMM").format(day)
 
+    /** "17 Oct 2026", the day a week in a habit's history starts on. */
+    fun date(day: LocalDate): String = pattern("dMMMyyyy").format(day)
+
     /** "October 2026". */
     fun month(day: LocalDate): String = pattern("MMMMyyyy").format(day)
 

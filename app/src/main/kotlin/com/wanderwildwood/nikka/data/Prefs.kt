@@ -52,6 +52,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("show_streaks", true)
         set(v) = p.edit().putBoolean("show_streaks", v).apply()
 
+    /** How much of a habit's history its page shows: 0 a week, 1 a month, 2 a year (see Span). */
+    var habitSpan: Int
+        get() = p.getInt("habit_span", 1)
+        set(v) = p.edit().putInt("habit_span", v).apply()
+
     /** Minutes of breathing before a sitting, as its warm-up; 0 for none. */
     var breatheFirstMin: Int
         get() = p.getInt("breathe_first", 0)

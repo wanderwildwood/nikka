@@ -16,6 +16,8 @@ data class Habit(
     val position: Int,
     /** When or after what it is done, in the person's words ("after breakfast"); empty for none. */
     val cue: String = "",
+    /** Put away: off Today, with every tick and rest day kept. Meditation is never archived. */
+    val archived: Boolean = false,
 ) {
     val daily: Boolean get() = perWeek >= 7
 }

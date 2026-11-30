@@ -16,7 +16,7 @@ import java.time.LocalDate
  * Every write bumps [version], which is how the screens know to read again.
  */
 class Store private constructor(context: Context) :
-    SQLiteOpenHelper(context, "nikka.db", null, 2) {
+    SQLiteOpenHelper(context, "nikka.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -26,7 +26,8 @@ class Store private constructor(context: Context) :
                 per_week INTEGER NOT NULL DEFAULT 7,
                 builtin INTEGER NOT NULL DEFAULT 0,
                 position INTEGER NOT NULL DEFAULT 0,
-                cue TEXT NOT NULL DEFAULT ''
+                cue TEXT NOT NULL DEFAULT '',
+                archived INTEGER NOT NULL DEFAULT 0
             )""",
         )
         // A day is the local date as an epoch day: a tick belongs to a day, not to an instant.
@@ -50,6 +51,8 @@ class Store private constructor(context: Context) :
     /**
      * 1 → 2 (0.2.0): breathing sessions in the log (kind, pattern), a cue line on each habit,
      * and rest days. Everything already there stays as it was: every old session is a sitting.
+     *
+     * 2 → 3: a habit can be archived. Every habit already there is not.
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
@@ -57,6 +60,9 @@ class Store private constructor(context: Context) :
             db.execSQL("ALTER TABLE session ADD COLUMN pattern TEXT NOT NULL DEFAULT ''")
             db.execSQL("ALTER TABLE habit ADD COLUMN cue TEXT NOT NULL DEFAULT ''")
             createRest(db)
+        }
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE habit ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
         }
     }
 
@@ -80,11 +86,14 @@ class Store private constructor(context: Context) :
 
     // ---- habits
 
+    /** Every habit, archived ones too, in the order of the list. */
     fun habits(): List<Habit> = readableDatabase.rawQuery(
-        "SELECT id, name, per_week, builtin, position, cue FROM habit ORDER BY position, id", null,
+        "SELECT id, name, per_week, builtin, position, cue, archived FROM habit ORDER BY position, id", null,
     ).use { c ->
         buildList {
-            while (c.moveToNext()) add(Habit(c.getLong(0), c.getString(1), c.getInt(2), c.getInt(3) != 0, c.getInt(4), c.getString(5)))
+            while (c.moveToNext()) {
+                add(Habit(c.getLong(0), c.getString(1), c.getInt(2), c.getInt(3) != 0, c.getInt(4), c.getString(5), c.getInt(6) != 0))
+            }
         }
     }
 
@@ -109,6 +118,33 @@ class Store private constructor(context: Context) :
             put("per_week", perWeek)
             put("cue", cue)
         }, "id = ?", arrayOf(id.toString()))
+        changed()
+    }
+
+    /**
+     * Moves a habit one place up or down the list, past any archived ones between (see
+     * [HabitOrder.moved]). Only the places are written; no tick, rest day or sitting is touched.
+     */
+    fun moveHabit(id: Long, up: Boolean) {
+        val before = habits()
+        val was = before.associate { it.id to it.position }
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (h in HabitOrder.moved(before, id, up)) {
+                if (was[h.id] == h.position) continue
+                db.update("habit", ContentValues().apply { put("position", h.position) }, "id = ?", arrayOf(h.id.toString()))
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        changed()
+    }
+
+    /** Archives a habit you made, or brings it back. Its ticks and rest days stay as they are. */
+    fun setArchived(id: Long, on: Boolean) {
+        writableDatabase.update("habit", ContentValues().apply { put("archived", if (on) 1 else 0) }, "id = ? AND builtin = 0", arrayOf(id.toString()))
         changed()
     }
 
@@ -232,6 +268,7 @@ class Store private constructor(context: Context) :
                     put("builtin", if (h.habit.builtin) 1 else 0)
                     put("position", h.habit.position)
                     put("cue", h.habit.cue)
+                    put("archived", if (h.habit.archived && !h.habit.builtin) 1 else 0)
                 })
                 for (d in h.rests) {
                     db.insertWithOnConflict("rest", null, ContentValues().apply {

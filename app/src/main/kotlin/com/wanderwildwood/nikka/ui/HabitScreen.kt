@@ -41,19 +41,20 @@ import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 import com.wanderwildwood.nikka.R
 import com.wanderwildwood.nikka.data.Prefs
+import com.wanderwildwood.nikka.data.Span
+import com.wanderwildwood.nikka.data.Spans
 import com.wanderwildwood.nikka.data.Stats
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.format.TextStyle
-import java.util.Locale
 
 /**
  * One habit's history: its current and longest streak, the days done in the last 30, totals for
- * this week, this month and all time, and a month of days as squares: filled for done, outlined
- * for not, outlined with a dash for a rest day. Meditation adds the minutes sat on each of the
- * last seven days.
+ * this week, this month and all time, and its days as squares, a week, a month or a year of
+ * them at a time: filled for done, outlined for not, a dash for a rest day. Meditation adds the
+ * minutes sat on each of the last seven days. A habit you made can be archived from here, and
+ * brought back.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,9 +71,26 @@ fun HabitScreen(c: AppState, id: Long, onBack: () -> Unit) {
     val rest = remember(c.version, id) { c.store.rests(id) }
     val s = remember(days, rest, c.today, habit.perWeek) { Stats.summary(days, habit.perWeek, c.today, c.firstDay, rest) }
     val recent = remember(days, rest, c.today) { Stats.recent(days, c.today, rest) }
-    val showStreaks = remember { Prefs(context).showStreaks }
+    val prefs = remember { Prefs(context) }
+    val showStreaks = remember { prefs.showStreaks }
     val sessions = remember(c.version, habit.builtin) { if (habit.builtin) c.store.sessions() else emptyList() }
-    var month by remember { mutableStateOf(YearMonth.from(c.today)) }
+    // One day says what is in view: the week, month or year it is in. The span is remembered
+    // from one habit and one visit to the next.
+    var span by remember { mutableStateOf(Spans.of(prefs.habitSpan)) }
+    var anchor by remember { mutableStateOf(c.today) }
+    val step: (Int) -> Unit = { by -> anchor = Spans.step(span, anchor, by, c.today, c.firstDay) }
+    val canPress: (LocalDate) -> Boolean = { d -> nextMark(markOf(d, days, rest), habit.builtin) != null }
+    val onDay: (LocalDate) -> Unit = { d ->
+        when (nextMark(markOf(d, days, rest), habit.builtin)) {
+            DayMark.DONE -> c.store.setTick(habit.id, d, true)
+            DayMark.RESTED -> c.store.setRest(habit.id, d, true)
+            DayMark.NONE -> {
+                c.store.setRest(habit.id, d, false)
+                if (!habit.builtin) c.store.setTick(habit.id, d, false)
+            }
+            null -> Unit
+        }
+    }
     var editing by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -89,6 +107,14 @@ fun HabitScreen(c: AppState, id: Long, onBack: () -> Unit) {
         PagedColumn(Modifier.padding(padding).fillMaxSize(), state = state, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 12.dp), showCutRow = true) {
             item(key = "streaks") {
                 Spacer(Modifier.height(12.dp))
+                if (habit.archived) {
+                    TextMMD(
+                        text = stringResource(R.string.arrange_archived),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(bottom = 4.dp).testTag("archived"),
+                    )
+                }
                 // A run under way leads, with the last 30 days on a line beneath. With no run
                 // under way, or streaks hidden, the last 30 days take the big figure: never a 0
                 // in a row to look at.
@@ -142,30 +168,56 @@ fun HabitScreen(c: AppState, id: Long, onBack: () -> Unit) {
                 TotalRow(stringResource(R.string.stats_this_month), s.thisMonth, if (habit.builtin) Stats.sat(sessions, zone, monthStart, c.today) else null)
                 TotalRow(stringResource(R.string.stats_all_time), s.allTime, if (habit.builtin) Stats.sat(sessions, zone, LocalDate.MIN, c.today) else null)
             }
-            item(key = "grid") {
+            item(key = "span") {
                 Spacer(Modifier.height(12.dp))
-                MonthGrid(
-                    month = month,
-                    today = c.today,
-                    firstDay = c.firstDay,
-                    done = days,
-                    rest = rest,
-                    onMonth = { month = it },
-                    canPress = { d -> nextMark(markOf(d, days, rest), habit.builtin) != null },
-                    onDay = { d ->
-                        when (nextMark(markOf(d, days, rest), habit.builtin)) {
-                            DayMark.DONE -> c.store.setTick(habit.id, d, true)
-                            DayMark.RESTED -> c.store.setRest(habit.id, d, true)
-                            DayMark.NONE -> {
-                                c.store.setRest(habit.id, d, false)
-                                if (!habit.builtin) c.store.setTick(habit.id, d, false)
-                            }
-                            null -> Unit
-                        }
+                StoneTabs(
+                    labels = listOf(stringResource(R.string.span_week), stringResource(R.string.span_month), stringResource(R.string.span_year)),
+                    selected = span.ordinal,
+                    onSelect = {
+                        span = Spans.of(it)
+                        prefs.habitSpan = it
                     },
+                    rule = false,
+                )
+            }
+            item(key = "grid") {
+                val forward = Spans.canGoForward(span, anchor, c.today, c.firstDay)
+                when (span) {
+                    Span.WEEK -> WeekStrip(
+                        anchor = anchor, today = c.today, firstDay = c.firstDay, done = days, rest = rest,
+                        canGoForward = forward, onStep = step, canPress = canPress, onDay = onDay,
+                    )
+                    Span.MONTH -> MonthGrid(
+                        month = YearMonth.from(anchor), firstDay = c.firstDay, today = c.today, done = days, rest = rest,
+                        canGoForward = forward, onStep = step, canPress = canPress, onDay = onDay,
+                    )
+                    Span.YEAR -> YearGrid(
+                        year = anchor.year, today = c.today, done = days, rest = rest,
+                        canGoForward = forward, onStep = step,
+                        onMonth = { m ->
+                            // The month pressed, or today when it is this month, so a turn to the week view is this week.
+                            anchor = if (m == YearMonth.from(c.today)) c.today else m.atDay(1)
+                            span = Span.MONTH
+                            prefs.habitSpan = Span.MONTH.ordinal
+                        },
+                    )
+                }
+                // What is in view, counted: "18 days, 2 rested".
+                val tally = Spans.tally(Spans.range(span, anchor, c.firstDay), days, rest, c.today)
+                val counted = pluralStringResource(R.plurals.days_count, tally.done, tally.done.toString())
+                TextMMD(
+                    text = if (tally.rested == 0) counted else pluralStringResource(R.plurals.recent_rested, tally.rested, counted, tally.rested.toString()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp).testTag("span_tally"),
                 )
                 TextMMD(
-                    text = stringResource(if (habit.builtin) R.string.stats_tap_a_day_meditation else R.string.stats_tap_a_day),
+                    text = stringResource(
+                        when {
+                            span == Span.YEAR -> R.string.stats_year_key
+                            habit.builtin -> R.string.stats_tap_a_day_meditation
+                            else -> R.string.stats_tap_a_day
+                        },
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(top = 6.dp),
                 )
@@ -180,8 +232,20 @@ fun HabitScreen(c: AppState, id: Long, onBack: () -> Unit) {
                 }
             }
             if (!habit.builtin) {
-                item(key = "delete") {
+                // Archiving loses nothing and is undone on this same row, so it asks only once.
+                item(key = "archive") {
                     Spacer(Modifier.height(16.dp))
+                    if (habit.archived) {
+                        SettingRow(stringResource(R.string.habit_unarchive), stringResource(R.string.habit_unarchive_note)) {
+                            c.store.setArchived(habit.id, false)
+                        }
+                    } else {
+                        SettingRow(stringResource(R.string.habit_archive), stringResource(R.string.habit_archive_note)) {
+                            c.store.setArchived(habit.id, true)
+                        }
+                    }
+                }
+                item(key = "delete") {
                     ArmedRow(stringResource(R.string.habit_delete), stringResource(R.string.habit_delete_armed)) {
                         c.store.deleteHabit(habit.id)
                         onBack()
@@ -264,7 +328,7 @@ private fun MinutesRow(day: String, seconds: Int, most: Int) {
  * A month as squares, one per day: filled where the habit was done, outlined where it was not,
  * outlined with a dash under the number where it was rested, and nothing drawn for days still
  * to come. Today's square has a heavier edge. [onDay] marks a day by hand, on the days
- * [canPress] allows.
+ * [canPress] allows; [onStep] turns to the month before (-1) or after (1).
  */
 @Composable
 fun MonthGrid(
@@ -273,36 +337,21 @@ fun MonthGrid(
     firstDay: DayOfWeek,
     done: Set<LocalDate>,
     rest: Set<LocalDate>,
-    onMonth: (YearMonth) -> Unit,
+    canGoForward: Boolean,
+    onStep: (Int) -> Unit,
     canPress: (LocalDate) -> Boolean,
     onDay: (LocalDate) -> Unit,
 ) {
-    val thisMonth = YearMonth.from(today)
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            BarButton(Icons.ChevronLeft, stringResource(R.string.cd_previous_month)) { onMonth(month.minusMonths(1)) }
-            TextMMD(
-                text = Words.month(month.atDay(1)),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).testTag("grid_month"),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            if (month < thisMonth) {
-                BarButton(Icons.ChevronRight, stringResource(R.string.cd_next_month)) { onMonth(month.plusMonths(1)) }
-            } else {
-                Spacer(Modifier.width(48.dp))
-            }
-        }
-        Row(Modifier.fillMaxWidth()) {
-            for (d in Stats.weekDays(firstDay)) {
-                TextMMD(
-                    text = d.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2),
-                    style = MaterialTheme.typography.labelSmall,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.weight(1f).padding(vertical = 4.dp),
-                )
-            }
-        }
+        SpanHeader(
+            title = Words.month(month.atDay(1)),
+            previous = stringResource(R.string.cd_previous_month),
+            next = stringResource(R.string.cd_next_month),
+            tag = "grid_month",
+            onPrevious = { onStep(-1) },
+            onNext = if (canGoForward) ({ onStep(1) }) else null,
+        )
+        WeekdayRow(firstDay)
         for (week in Stats.monthGrid(month, firstDay)) {
             Row(Modifier.fillMaxWidth()) {
                 for (day in week) {
@@ -317,7 +366,7 @@ fun MonthGrid(
 
 
 @Composable
-private fun DayCell(day: LocalDate, today: LocalDate, mark: DayMark, onDay: ((LocalDate) -> Unit)?) {
+internal fun DayCell(day: LocalDate, today: LocalDate, mark: DayMark, onDay: ((LocalDate) -> Unit)?) {
     val shape = RoundedCornerShape(4.dp)
     val future = day.isAfter(today)
     val done = mark == DayMark.DONE

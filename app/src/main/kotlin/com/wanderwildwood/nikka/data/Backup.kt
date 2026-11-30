@@ -14,6 +14,9 @@ import java.time.LocalDate
  *
  * Version 2 (0.2.0) adds each habit's cue and rest days and each session's kind and pattern.
  * A version 1 file still reads: its sessions are all sittings, its habits have no cue or rest.
+ *
+ * Version 3 adds "archived" on a habit. A file without it still reads, with every habit on the
+ * list; an older Practice reading a version 3 file leaves the field alone and shows them all.
  */
 object Backup {
 
@@ -25,7 +28,7 @@ object Backup {
     fun write(store: Store): String {
         val root = JSONObject()
         root.put("format", FORMAT)
-        root.put("version", 2)
+        root.put("version", 3)
         root.put("written", Instant.now().toString())
         root.put("habits", JSONArray().apply {
             for (h in store.habits()) {
@@ -35,6 +38,7 @@ object Backup {
                     put("times_a_week", h.perWeek)
                     put("position", h.position)
                     put("cue", h.cue)
+                    put("archived", h.archived)
                     put("ticked", JSONArray().apply {
                         if (!h.builtin) store.ticks(h.id).sorted().forEach { put(it.toString()) }
                     })
@@ -67,7 +71,7 @@ object Backup {
                 val ticked = o.optJSONArray("ticked") ?: JSONArray()
                 val rested = o.optJSONArray("rested") ?: JSONArray()
                 HabitWithTicks(
-                    Habit(0, o.optString("name"), o.optInt("times_a_week", 7), o.optBoolean("meditation"), o.optInt("position", i), o.optString("cue")),
+                    Habit(0, o.optString("name"), o.optInt("times_a_week", 7), o.optBoolean("meditation"), o.optInt("position", i), o.optString("cue"), o.optBoolean("archived", false)),
                     (0 until ticked.length()).map { LocalDate.parse(ticked.getString(it)) }.toSet(),
                     (0 until rested.length()).map { LocalDate.parse(rested.getString(it)) }.toSet(),
                 )

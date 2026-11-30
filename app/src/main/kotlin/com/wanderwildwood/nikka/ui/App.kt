@@ -37,7 +37,9 @@ import kotlinx.coroutines.delay
 private sealed interface Screen {
     data object Tabs : Screen
     data object Settings : Screen
-    data class Habit(val id: Long) : Screen
+    data object Arrange : Screen
+    /** One habit's page; [fromArrange] when it was opened from the page that orders them, where Back returns. */
+    data class Habit(val id: Long, val fromArrange: Boolean = false) : Screen
 }
 
 private val ScreenSaver = Saver<Screen, String>(
@@ -45,12 +47,15 @@ private val ScreenSaver = Saver<Screen, String>(
         when (it) {
             Screen.Tabs -> "tabs"
             Screen.Settings -> "settings"
-            is Screen.Habit -> "habit:${it.id}"
+            Screen.Arrange -> "arrange"
+            is Screen.Habit -> if (it.fromArrange) "habit+:${it.id}" else "habit:${it.id}"
         }
     },
     restore = {
         when {
             it == "settings" -> Screen.Settings
+            it == "arrange" -> Screen.Arrange
+            it.startsWith("habit+:") -> it.removePrefix("habit+:").toLongOrNull()?.let { id -> Screen.Habit(id, fromArrange = true) } ?: Screen.Tabs
             it.startsWith("habit:") -> it.removePrefix("habit:").toLongOrNull()?.let(Screen::Habit) ?: Screen.Tabs
             else -> Screen.Tabs
         }
@@ -104,16 +109,18 @@ fun PracticeApp() {
                 c, tab, onTab = { tab = it },
                 onSettings = { screen = Screen.Settings },
                 onHabit = { screen = Screen.Habit(it) },
+                onArrange = { screen = Screen.Arrange },
             )
             Screen.Settings -> SettingsScreen(c, onBack = { screen = Screen.Tabs })
-            is Screen.Habit -> HabitScreen(c, s.id, onBack = { screen = Screen.Tabs })
+            Screen.Arrange -> ArrangeScreen(c, onBack = { screen = Screen.Tabs }, onHabit = { screen = Screen.Habit(it, fromArrange = true) })
+            is Screen.Habit -> HabitScreen(c, s.id, onBack = { screen = if (s.fromArrange) Screen.Arrange else Screen.Tabs })
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Tabs(c: AppState, tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit, onHabit: (Long) -> Unit) {
+private fun Tabs(c: AppState, tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit, onHabit: (Long) -> Unit, onArrange: () -> Unit) {
     // Back from Breathe, Today or the log goes to Sit first, as from any tabbed screen of these apps.
     BackHandler(enabled = tab != 0) { onTab(0) }
     Scaffold(
@@ -137,7 +144,7 @@ private fun Tabs(c: AppState, tab: Int, onTab: (Int) -> Unit, onSettings: () -> 
             when (tab) {
                 0 -> SitTab(c)
                 1 -> BreatheTab()
-                2 -> TodayTab(c, onHabit = onHabit, onSit = { onTab(0) })
+                2 -> TodayTab(c, onHabit = onHabit, onSit = { onTab(0) }, onArrange = onArrange)
                 else -> LogTab(c)
             }
         }

@@ -41,6 +41,7 @@ import com.mudita.mmd.components.divider.HorizontalDividerMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.wanderwildwood.nikka.R
 import com.wanderwildwood.nikka.data.Habit
+import com.wanderwildwood.nikka.data.HabitOrder
 import com.wanderwildwood.nikka.data.Prefs
 import com.wanderwildwood.nikka.data.Stats
 import java.time.LocalDate
@@ -78,18 +79,19 @@ fun habitLine(context: Context, h: Habit, s: Stats.Summary, recent: Stats.Recent
 }
 
 /**
- * Every habit with a box for today. Meditation's box is ticked by a sitting, not by hand, so a
+ * Every habit that is not archived, with a box for today. Meditation's box is ticked by a sitting, not by hand, so a
  * press on it goes to the Sit tab; a press on any row opens its history. A long press on a row
- * marks today done, rested or neither.
+ * marks today done, rested or neither. Under them, a way to the page where the habits are put
+ * in order and the archived ones are kept.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TodayTab(c: AppState, onHabit: (Long) -> Unit, onSit: () -> Unit) {
+fun TodayTab(c: AppState, onHabit: (Long) -> Unit, onSit: () -> Unit, onArrange: () -> Unit) {
     val context = LocalContext.current
     // Read on every return: Settings, where it is switched, is a screen of its own.
     val showStreaks = remember { Prefs(context).showStreaks }
     val rows = remember(c.version, c.today, showStreaks) {
-        c.store.habits().map { h ->
+        HabitOrder.active(c.store.habits()).map { h ->
             val days = doneDays(c, h)
             val rest = c.store.rests(h.id)
             val s = Stats.summary(days, h.perWeek, c.today, c.firstDay, rest)
@@ -151,6 +153,19 @@ fun TodayTab(c: AppState, onHabit: (Long) -> Unit, onSit: () -> Unit) {
                 Icon(Icons.Add, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 TextMMD(text = stringResource(R.string.today_add), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        item(key = "arrange") {
+            // Its words start under "Add a habit", past where that row's plus is.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onArrange)
+                    .testTag("arrange_habits")
+                    .padding(start = 52.dp, end = 20.dp, top = 16.dp, bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextMMD(text = stringResource(R.string.today_arrange), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
