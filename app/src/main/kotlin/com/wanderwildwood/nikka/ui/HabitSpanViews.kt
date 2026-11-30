@@ -149,7 +149,7 @@ fun YearGrid(
                 Modifier
                     .fillMaxWidth()
                     // The row is the press target and the twelve touch: 24 dp was easy to miss by a month.
-                    .height(32.dp)
+                    .height(28.dp)
                     .let { if (month <= thisMonth) it.clickable { onMonth(month) } else it }
                     .semantics(mergeDescendants = true) { contentDescription = said }
                     .testTag("year_$month"),
