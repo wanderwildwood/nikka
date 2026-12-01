@@ -210,17 +210,23 @@ fun HabitScreen(c: AppState, id: Long, onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp).testTag("span_tally"),
                 )
-                TextMMD(
-                    text = stringResource(
-                        when {
-                            span == Span.YEAR -> R.string.stats_year_key
-                            habit.builtin -> R.string.stats_tap_a_day_meditation
-                            else -> R.string.stats_tap_a_day
-                        },
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
+                if (span != Span.YEAR) {
+                    TextMMD(
+                        text = stringResource(if (habit.builtin) R.string.stats_tap_a_day_meditation else R.string.stats_tap_a_day),
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+            // The year's key is its own item, so it moves whole to the next page rather than being cut.
+            if (span == Span.YEAR) {
+                item(key = "year_key") {
+                    TextMMD(
+                        text = stringResource(R.string.stats_year_key),
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
             }
             if (habit.builtin) {
                 item(key = "minutes") {

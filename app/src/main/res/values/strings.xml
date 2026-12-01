@@ -366,7 +366,7 @@
     <string name="cd_previous_year">Previous year</string>
     <string name="cd_next_year">Next year</string>
     <!-- Under the year of small squares -->
-    <string name="stats_year_key">A black square is a day done, an empty one a day not done, a dash a rest day. A press on a month opens it.</string>
+    <string name="stats_year_key">Black: done. Empty: not done. Dash: rest. Press a month to open it.</string>
     <!-- Screen-reader label of one month in the year: "October 2026, 18 days" -->
     <string name="year_month_said">%1$s, %2$s</string>
 </resources>
