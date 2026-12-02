@@ -52,6 +52,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("show_streaks", true)
         set(v) = p.edit().putBoolean("show_streaks", v).apply()
 
+    /** Meditation on Today. Off hides its row there only: the timer, the log and its page stay. */
+    var showMeditation: Boolean
+        get() = p.getBoolean("show_meditation", true)
+        set(v) = p.edit().putBoolean("show_meditation", v).apply()
+
     /** How much of a habit's history its page shows: 0 a week, 1 a month, 2 a year (see Span). */
     var habitSpan: Int
         get() = p.getInt("habit_span", 1)

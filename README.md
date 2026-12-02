@@ -67,7 +67,8 @@ note.
 ## Habits
 
 - **Today** lists every habit with a box for today. Meditation is ticked by any sitting, not by
-  hand; the others are ticked with a press.
+  hand; the others are ticked with a press. **Settings → Meditation on Today** hides its row
+  for anyone who uses Practice only for habits; the timer and the log keep working.
 - **A cue for each habit**, if you want one: **When** in the habit's dialog takes a few words
   of your own, such as "after breakfast", and Today shows it on the habit's line: "After
   breakfast · 4 days in a row". Tying a habit to something you already do builds it better

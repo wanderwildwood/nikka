@@ -90,8 +90,9 @@ fun TodayTab(c: AppState, onHabit: (Long) -> Unit, onSit: () -> Unit, onArrange:
     val context = LocalContext.current
     // Read on every return: Settings, where it is switched, is a screen of its own.
     val showStreaks = remember { Prefs(context).showStreaks }
-    val rows = remember(c.version, c.today, showStreaks) {
-        HabitOrder.active(c.store.habits()).map { h ->
+    val showMeditation = remember { Prefs(context).showMeditation }
+    val rows = remember(c.version, c.today, showStreaks, showMeditation) {
+        HabitOrder.active(c.store.habits()).filter { showMeditation || !it.builtin }.map { h ->
             val days = doneDays(c, h)
             val rest = c.store.rests(h.id)
             val s = Stats.summary(days, h.perWeek, c.today, c.firstDay, rest)

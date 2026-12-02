@@ -300,6 +300,8 @@
     <!-- Settings -->
     <string name="settings_show_streaks">Show streaks</string>
     <string name="settings_show_streaks_note">When off, each habit shows the days done in the last 30 instead.</string>
+    <string name="settings_show_meditation">Meditation on Today</string>
+    <string name="settings_show_meditation_note">Off hides its row. The timer and the log keep working.</string>
     <!-- The log: a sitting added by hand, or a change to one -->
     <string name="log_add">Add a sitting</string>
     <string name="log_add_title">Add a sitting</string>

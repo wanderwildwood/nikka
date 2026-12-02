@@ -43,6 +43,7 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
     var about by remember { mutableStateOf(false) }
     var ringing by remember { mutableStateOf(false) }
     var showStreaks by remember { mutableStateOf(prefs.showStreaks) }
+    var showMeditation by remember { mutableStateOf(prefs.showMeditation) }
 
     // Read again on every return from the phone's settings, where these are changed.
     var checks by remember { mutableIntStateOf(0) }
@@ -137,6 +138,12 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
                 SwitchRow(stringResource(R.string.settings_show_streaks), showStreaks, stringResource(R.string.settings_show_streaks_note)) { on ->
                     prefs.showStreaks = on
                     showStreaks = on
+                }
+            }
+            item(key = "meditation") {
+                SwitchRow(stringResource(R.string.settings_show_meditation), showMeditation, stringResource(R.string.settings_show_meditation_note)) { on ->
+                    prefs.showMeditation = on
+                    showMeditation = on
                 }
             }
             item(key = "dark") {
