@@ -54,6 +54,7 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
     val nm = context.getSystemService(NotificationManager::class.java)
     val policy = remember(checks) { nm.isNotificationPolicyAccessGranted }
     val dnd = remember(checks, v) { prefs.doNotDisturb && policy }
+    val exactOn = remember(checks) { exactAlarmsOn(context) }
     val duraSpeedRisk = remember(checks, v) {
         DuraSpeed.newStop(context, prefs)
         DuraSpeed.atRisk(context, prefs)
@@ -116,6 +117,7 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
                     }
                 }
             }
+            sittingRows(prefs, exactOn, v) { v++ }
             item(key = "bell") {
                 SettingRow(
                     stringResource(R.string.settings_try_bell),

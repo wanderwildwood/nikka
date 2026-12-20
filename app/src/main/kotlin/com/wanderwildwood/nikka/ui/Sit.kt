@@ -1,26 +1,19 @@
 package com.wanderwildwood.nikka.ui
 
 import android.app.Activity
-import android.app.AlarmManager
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings as AndroidSettings
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -46,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.mudita.mmd.components.buttons.ButtonMMD
-import com.mudita.mmd.components.divider.HorizontalDividerMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 import com.wanderwildwood.nikka.R
@@ -58,85 +50,78 @@ import com.wanderwildwood.nikka.sit.Sitting
 import kotlinx.coroutines.delay
 import java.time.ZoneId
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 
 private val PRESETS = listOf(5, 10, 15, 20, 30, 45, 60)
-private val WARMUPS = listOf(0, 10, 30, 60, 120)
-// Breathing as the warm-up, in minutes. In the Warm-up choices these stand as their negatives,
-// beside the timed warm-ups' seconds.
-private val BREATHE_FIRST = listOf(2, 5)
-private val INTERVALS = listOf(0, 5, 10, 15, 20, 30)
 
-/** The sitting as it will be set going: its length, a warm-up, an interval bell, and Start. */
+/**
+ * The sitting as it will be set going, and nothing else (mock B, "the circle", 12-20): the length
+ * in a circle, which is pressed to change it, a line saying when the bells ring, and Start. The
+ * warm-up, the interval bell and the exact-alarm row live in Settings.
+ */
 @Composable
 fun SitTab(c: AppState) {
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
     var v by remember { mutableIntStateOf(0) }
-    val minutes = remember(v) { prefs.minutes }
-    val warmup = remember(v) { prefs.warmupSec }
-    val breatheFirst = remember(v) { prefs.breatheFirstMin }
-    val breath = remember(v) { prefs.breath }
-    val interval = remember(v) { prefs.intervalMin }
-    var pickOther by remember { mutableStateOf(false) }
-    var pickWarmup by remember { mutableStateOf(false) }
-    var pickInterval by remember { mutableStateOf(false) }
-
+    // Read again on every return, as Settings may have changed them.
     var checks by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         checks++
         onPauseOrDispose { }
     }
-    val exactOn = remember(checks) { context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms() }
+    val minutes = remember(v, checks) { prefs.minutes }
+    val warmup = remember(checks) { prefs.warmupSec }
+    val breatheFirst = remember(checks) { prefs.breatheFirstMin }
+    val breath = remember(checks) { prefs.breath }
+    val interval = remember(checks) { prefs.intervalMin }
+    var pickLength by remember { mutableStateOf(false) }
+    var pickOther by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
-            // A figure, like a speedometer's: exempt from the type scale.
-            TextMMD(text = minutes.toString(), fontSize = 64.sp, fontWeight = FontWeight.Medium, modifier = Modifier.testTag("minutes"))
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.weight(1f))
+        val ink = MaterialTheme.colorScheme.onSurface
+        val word = pluralStringResource(R.plurals.minutes_word, minutes)
+        val change = stringResource(R.string.sit_length_change, minutes.toString(), word)
+        Box(
+            Modifier
+                .size(225.dp)
+                .clip(CircleShape)
+                .border(2.dp, ink, CircleShape)
+                .clickable { pickLength = true }
+                .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = change }
+                .testTag("length"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // A figure, like a speedometer's: exempt from the type scale.
+                TextMMD(text = minutes.toString(), fontSize = 78.sp, lineHeight = 78.sp, fontWeight = FontWeight.Medium, modifier = Modifier.testTag("minutes"))
+                TextMMD(text = word, style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        TextMMD(
+            text = if (interval == 0) stringResource(R.string.sit_bells_plain)
+            else pluralStringResource(R.plurals.sit_bells_interval, interval, interval.toString()),
+            style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("bells"),
+        )
+        if (breatheFirst > 0 || warmup > 0) {
             TextMMD(
-                text = pluralStringResource(R.plurals.minutes_word, minutes),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(start = 8.dp, bottom = 14.dp),
+                text = stringResource(R.string.sit_summary_warmup, warmupValue(warmup, breatheFirst, breath.figure())),
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
             )
-        }
-        Spacer(Modifier.height(6.dp))
-        val cells = PRESETS.map { it.toString() } + stringResource(R.string.sit_other)
-        for (row in cells.chunked(4)) {
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (label in row) {
-                    val preset = label.toIntOrNull()
-                    val chosen = if (preset != null) preset == minutes else minutes !in PRESETS
-                    Stone(label, chosen, Modifier.weight(1f)) {
-                        if (preset != null) { prefs.minutes = preset; v++ } else pickOther = true
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        HorizontalDividerMMD(thickness = 1.dp)
-        val warmupValue = if (breatheFirst > 0) {
-            stringResource(R.string.sit_warmup_breathe_row, breath.figure(), pluralStringResource(R.plurals.minutes_long, breatheFirst, breatheFirst.toString()))
-        } else {
-            warmupName(warmup)
-        }
-        SettingRow(stringResource(R.string.sit_warmup), warmupValue) { pickWarmup = true }
-        SettingRow(stringResource(R.string.sit_interval), intervalName(interval)) { pickInterval = true }
-        if (!exactOn) {
-            SettingRow(stringResource(R.string.sit_exact), stringResource(R.string.sit_exact_allow)) {
-                runCatching {
-                    context.startActivity(
-                        Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                }.onFailure { Notice.say(context, R.string.cannot_open) }
-            }
         }
         Spacer(Modifier.weight(1f))
         ButtonMMD(
@@ -149,46 +134,17 @@ fun SitTab(c: AppState) {
         Spacer(Modifier.height(20.dp))
     }
 
+    if (pickLength) {
+        val options = PRESETS.map { it to pluralStringResource(R.plurals.minutes_long, it, it.toString()) } +
+            (OTHER to stringResource(R.string.sit_other))
+        OptionsDialog(stringResource(R.string.sit_other_title), options, if (minutes in PRESETS) minutes else OTHER,
+            onPick = { if (it == OTHER) pickOther = true else { prefs.minutes = it; v++ } },
+            onDismiss = { pickLength = false })
+    }
     if (pickOther) OtherLengthDialog(minutes, onSet = { prefs.minutes = it; v++ }, onDismiss = { pickOther = false })
-    if (pickWarmup) {
-        val options = WARMUPS.map { it to warmupName(it) } + BREATHE_FIRST.map {
-            -it to stringResource(R.string.sit_warmup_breathe, pluralStringResource(R.plurals.minutes_long, it, it.toString()))
-        }
-        OptionsDialog(stringResource(R.string.sit_warmup), options, if (breatheFirst > 0) -breatheFirst else warmup,
-            onPick = {
-                if (it < 0) {
-                    prefs.breatheFirstMin = -it
-                    prefs.warmupSec = 0
-                } else {
-                    prefs.breatheFirstMin = 0
-                    prefs.warmupSec = it
-                }
-                v++
-            },
-            onDismiss = { pickWarmup = false })
-    }
-    if (pickInterval) {
-        OptionsDialog(stringResource(R.string.sit_interval), INTERVALS.map { it to intervalName(it) }, interval,
-            onPick = { prefs.intervalMin = it; v++ }, onDismiss = { pickInterval = false })
-    }
 }
 
-/** A choice: the chosen one a black stone, the others outlined (the house button). */
-@Composable
-private fun Stone(label: String, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    HouseButton(label, onClick, modifier.testTag("preset_$label").semantics { role = Role.RadioButton; selected = chosen }, on = chosen)
-}
-
-@Composable
-private fun warmupName(sec: Int): String = when {
-    sec == 0 -> stringResource(R.string.none)
-    sec < 60 -> pluralStringResource(R.plurals.seconds_long, sec, sec.toString())
-    else -> pluralStringResource(R.plurals.minutes_long, sec / 60, (sec / 60).toString())
-}
-
-@Composable
-private fun intervalName(min: Int): String =
-    if (min == 0) stringResource(R.string.none) else pluralStringResource(R.plurals.every_minutes, min, min.toString())
+private const val OTHER = -1
 
 @Composable
 private fun OtherLengthDialog(minutes: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) {

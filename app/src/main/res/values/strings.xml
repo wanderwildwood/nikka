@@ -63,6 +63,16 @@
     <string name="sit_exact">Bells cannot ring on time: exact alarms are switched off for Practice</string>
     <string name="sit_exact_allow">Allow them</string>
     <string name="sit_start">Start</string>
+    <!-- The circle on the Sit tab, read aloud: "Length: 20 minutes. Change" -->
+    <string name="sit_length_change">Length: %1$s %2$s. Change</string>
+    <!-- Under the circle: when the bells ring -->
+    <string name="sit_bells_plain">Bells at the start and the end</string>
+    <plurals name="sit_bells_interval">
+        <item quantity="one">Bells at start, end and every minute</item>
+        <item quantity="other">Bells at start, end and every %1$s minutes</item>
+    </plurals>
+    <!-- Under the circle, when a warm-up is set: "Warm-up: 30 seconds" -->
+    <string name="sit_summary_warmup">Warm-up: %1$s</string>
 
     <!-- ============================================================ -->
     <!-- While sitting: white text on a dark screen -->
