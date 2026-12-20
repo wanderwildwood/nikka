@@ -75,6 +75,7 @@
     <string name="paused_title">Paused</string>
     <string name="paused_before_bell">Before the first bell</string>
     <string name="paused_sat">%1$s sat so far</string>
+    <string name="paused_sat_under_minute">Less than a minute sat so far</string>
     <string name="paused_go_on">Go on</string>
     <string name="paused_end">End the sitting</string>
 

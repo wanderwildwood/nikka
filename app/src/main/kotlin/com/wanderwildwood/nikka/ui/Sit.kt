@@ -315,6 +315,7 @@ private fun PausedScreen(plan: Plan) {
         Spacer(Modifier.height(8.dp))
         TextMMD(
             text = if (warming) stringResource(R.string.paused_before_bell)
+            else if (sat < 60) stringResource(R.string.paused_sat_under_minute)
             else stringResource(R.string.paused_sat, pluralStringResource(R.plurals.minutes_long, sat / 60, (sat / 60).toString())),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.fillMaxWidth(),
