@@ -85,19 +85,26 @@ class Prefs(context: Context) {
     var running: Plan?
         get() = if (!p.contains("run_start")) null else Plan(
             p.getLong("run_start", 0), p.getInt("run_warmup", 0), p.getInt("run_planned", 0), p.getInt("run_interval", 0),
+            p.getLong("run_paused", -1L),
         )
         set(v) {
             val e = p.edit()
             if (v == null) {
                 e.remove("run_start").remove("run_warmup").remove("run_planned").remove("run_interval").remove("run_rung")
-                    .remove("run_shutdown")
+                    .remove("run_shutdown").remove("run_paused")
             } else {
                 e.remove("run_shutdown")
                 e.putLong("run_start", v.start).putInt("run_warmup", v.warmupSec)
                     .putInt("run_planned", v.plannedSec).putInt("run_interval", v.intervalSec).putInt("run_rung", -1)
+                    .putLong("run_paused", v.pausedAt)
             }
             e.commit()
         }
+
+    /** The sitting under way paused or set going again: its start and pause, the bells rung kept. */
+    fun pauseChanged(v: Plan) {
+        p.edit().putLong("run_start", v.start).putLong("run_paused", v.pausedAt).commit()
+    }
 
     /** The last bell rung in the sitting under way, -1 before the first. */
     var rung: Int

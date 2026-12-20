@@ -71,7 +71,12 @@
     <string name="session_first_bell">The bell rings at %1$s</string>
     <string name="session_sitting">Sitting</string>
     <string name="session_until">Until %1$s</string>
-    <string name="session_hold">Hold anywhere to end</string>
+    <string name="session_hold">Hold anywhere to pause</string>
+    <string name="paused_title">Paused</string>
+    <string name="paused_before_bell">Before the first bell</string>
+    <string name="paused_sat">%1$s sat so far</string>
+    <string name="paused_go_on">Go on</string>
+    <string name="paused_end">End the sitting</string>
 
     <!-- ============================================================ -->
     <!-- Breathing: its tab, its settings, and the breathing screen -->
@@ -133,6 +138,7 @@
     <string name="notify_warming">Settling in. The first bell is at %1$s.</string>
     <string name="notify_sitting">Sitting until %1$s</string>
     <string name="notify_ended">The sitting is over</string>
+    <string name="notify_paused">The sitting is paused</string>
 
     <!-- After a sitting -->
     <!-- "07:20 to 07:40" -->

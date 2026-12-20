@@ -221,13 +221,19 @@ private fun OtherLengthDialog(minutes: Int, onSet: (Int) -> Unit, onDismiss: () 
 
 private const val MAX_MINUTES = 600
 
+/** The sitting under way: dark while it runs, the paused screen while it waits. */
+@Composable
+fun SessionScreen(plan: Plan) {
+    if (plan.paused) PausedScreen(plan) else SittingScreen(plan)
+}
+
 /**
  * While you sit: the screen dark, its light down, and nothing on it that changes, so the panel is
  * not redrawn until the warm-up gives way to the sitting or the sitting ends. It turns itself off
- * as it always would. A long press anywhere ends the sitting early; Back leaves it running.
+ * as it always would. A long press anywhere pauses the sitting; Back leaves it running.
  */
 @Composable
-fun SessionScreen(plan: Plan) {
+private fun SittingScreen(plan: Plan) {
     val context = LocalContext.current
     val activity = context as? Activity
     BackHandler { activity?.moveTaskToBack(true) }
@@ -259,7 +265,7 @@ fun SessionScreen(plan: Plan) {
             .fillMaxSize()
             .background(Color.Black)
             .testTag("session")
-            .pointerInput(plan) { detectTapGestures(onLongPress = { Sitting.endEarly(context) }) },
+            .pointerInput(plan) { detectTapGestures(onLongPress = { Sitting.pause(context) }) },
     ) {
         Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TextMMD(
@@ -282,6 +288,50 @@ fun SessionScreen(plan: Plan) {
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp),
         )
+    }
+}
+
+/**
+ * A paused sitting: the time sat so far, Go on, and End. In the app's own colours and light, as
+ * any screen: it is a moment to choose, not to sit. Back leaves it paused.
+ */
+@Composable
+private fun PausedScreen(plan: Plan) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    BackHandler { activity?.moveTaskToBack(true) }
+    val sat = plan.satBy(System.currentTimeMillis())
+    val warming = plan.warmingUp(plan.pausedAt)
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(horizontal = 20.dp).testTag("paused"),
+    ) {
+        Spacer(Modifier.weight(1f))
+        TextMMD(
+            text = stringResource(R.string.paused_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        TextMMD(
+            text = if (warming) stringResource(R.string.paused_before_bell)
+            else stringResource(R.string.paused_sat, pluralStringResource(R.plurals.minutes_long, sat / 60, (sat / 60).toString())),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.weight(1f))
+        ButtonMMD(
+            onClick = { Sitting.resume(context) },
+            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("go_on"),
+        ) { TextMMD(text = stringResource(R.string.paused_go_on), style = MaterialTheme.typography.titleMedium) }
+        Spacer(Modifier.height(12.dp))
+        HouseButton(
+            stringResource(R.string.paused_end),
+            { Sitting.endEarly(context) },
+            Modifier.fillMaxWidth().height(56.dp).testTag("end_early"),
+        )
+        Spacer(Modifier.height(20.dp))
     }
 }
 

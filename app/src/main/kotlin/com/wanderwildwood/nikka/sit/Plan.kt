@@ -5,12 +5,17 @@ package com.wanderwildwood.nikka.sit
  * the first bell, the length of the sitting itself, and the interval between bells inside it
  * (0 for none). Every bell's time follows from these, so nothing but these needs keeping while
  * it runs: after the process is stopped and started again by an alarm, the plan is the same.
+ *
+ * A pause ([pausedAt], wall clock ms, -1 for none) stops the clock where it was; going on moves
+ * [start] on by the length of the pause, so every bell still to come moves with it and the time
+ * paused is not time sat.
  */
 data class Plan(
     val start: Long,
     val warmupSec: Int,
     val plannedSec: Int,
     val intervalSec: Int,
+    val pausedAt: Long = -1L,
 ) {
     enum class Kind { START, INTERVAL, END }
 
@@ -43,8 +48,22 @@ data class Plan(
     /** The first bell still to ring after bell [rung] (-1 for none yet), or null when all have. */
     fun next(rung: Int): Bell? = bells().firstOrNull { it.index > rung }
 
-    /** Seconds actually sat by [now]: none during the warm-up, never more than the plan. */
-    fun satBy(now: Long): Int = ((now - sitStart) / 1000L).coerceIn(0L, plannedSec.toLong()).toInt()
+    val paused: Boolean get() = pausedAt >= 0
+
+    /** Paused at [now]; one already paused stays as it was. */
+    fun pause(now: Long): Plan = if (paused) this else copy(pausedAt = now)
+
+    /** Going on at [now]: the bells still to come move on by the length of the pause. */
+    fun resume(now: Long): Plan = if (!paused) this else copy(start = start + (now - pausedAt).coerceAtLeast(0), pausedAt = -1L)
+
+    /**
+     * Seconds actually sat by [now]: none during the warm-up, never more than the plan, and while
+     * paused only up to the pause.
+     */
+    fun satBy(now: Long): Int {
+        val until = if (paused) minOf(now, pausedAt) else now
+        return ((until - sitStart) / 1000L).coerceIn(0L, plannedSec.toLong()).toInt()
+    }
 
     fun warmingUp(now: Long): Boolean = now < sitStart
 

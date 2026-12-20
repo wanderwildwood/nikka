@@ -103,4 +103,36 @@ class PlanTest {
         assertEquals(true, p.beganBefore(t0 + 60_000))
         assertEquals(false, p.beganBefore(t0 - 60_000))
     }
+
+    @Test fun pauseStopsTheClock() {
+        val p = Plan(t0, 0, 600, 0).pause(t0 + 120_000)
+        assertEquals(120, p.satBy(t0 + 400_000))
+    }
+
+    @Test fun goingOnMovesTheBellsStillToCome() {
+        val p = Plan(t0, 0, 600, 300).pause(t0 + 120_000).resume(t0 + 180_000)
+        assertEquals(false, p.paused)
+        assertEquals(t0 + 60_000 + 300_000, p.bells()[1].at)
+        assertEquals(t0 + 60_000 + 600_000, p.end)
+        // The minute paused is not time sat.
+        assertEquals(120, p.satBy(t0 + 180_000))
+        assertEquals(180, p.satBy(t0 + 240_000))
+    }
+
+    @Test fun pauseInTheWarmUpSitsNothing() {
+        val p = Plan(t0, 60, 600, 0).pause(t0 + 30_000)
+        assertEquals(0, p.satBy(t0 + 500_000))
+        assertEquals(true, p.warmingUp(p.pausedAt))
+        assertEquals(t0 + 90_000, p.resume(t0 + 60_000).sitStart)
+    }
+
+    @Test fun pausingTwiceKeepsTheFirstPause() {
+        val p = Plan(t0, 0, 600, 0).pause(t0 + 100_000)
+        assertEquals(p, p.pause(t0 + 200_000))
+    }
+
+    @Test fun restartWhilePausedLogsUpToThePause() {
+        val p = Plan(t0, 0, 600, 0).pause(t0 + 120_000)
+        assertEquals(120, p.satAfterRestart(0, t0 + 120_000, t0 + 500_000))
+    }
 }

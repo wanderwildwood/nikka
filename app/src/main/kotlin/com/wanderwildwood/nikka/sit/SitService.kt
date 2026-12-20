@@ -83,6 +83,8 @@ class SitService : Service() {
         const val ACTION_START = "com.wanderwildwood.nikka.START"
         const val ACTION_BELL = "com.wanderwildwood.nikka.BELL"
         const val ACTION_STOP = "com.wanderwildwood.nikka.STOP"
+        /** Only the notification again, after a pause or going on: no bell. */
+        const val ACTION_REFRESH = "com.wanderwildwood.nikka.REFRESH"
         const val CHANNEL = "sitting"
         private const val NOTIFICATION_ID = 1
 
@@ -102,6 +104,7 @@ class SitService : Service() {
             val time = { at: Long -> DateFormat.getTimeFormat(context).format(at) }
             val text = when {
                 plan == null -> context.getString(R.string.notify_ended)
+                plan.paused -> context.getString(R.string.notify_paused)
                 plan.warmingUp(now) -> context.getString(R.string.notify_warming, time(plan.sitStart))
                 else -> context.getString(R.string.notify_sitting, time(plan.end))
             }

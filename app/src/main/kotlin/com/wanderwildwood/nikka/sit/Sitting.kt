@@ -50,8 +50,8 @@ object Sitting {
             // force-stopped, so it is ended here as well.
             p.beganBefore(bootedAt(now)) -> endAfterRestart(context)
             // Its end passed while nothing was running to hear it (its alarm went with a
-            // force-stop): finished now, at its planned length.
-            now > p.end + 60_000L -> finish(context, p.plannedSec)
+            // force-stop): finished now, at its planned length. A paused one has no end yet.
+            !p.paused && now > p.end + 60_000L -> finish(context, p.plannedSec)
             // Still under way, but a force-stop may have taken its alarms and the service with
             // them: set going again. A bell that has rung is not rung twice.
             else -> {
@@ -97,6 +97,8 @@ object Sitting {
     fun bell(context: Context, onSound: (end: Boolean) -> Unit) {
         val prefs = Prefs(context)
         val plan = prefs.running ?: return
+        // Paused: no bell is due until it goes on.
+        if (plan.paused) return
         val bells = plan.bells()
         val now = System.currentTimeMillis()
         // Any bell due by now that has not rung rings once, as the latest of them.
@@ -118,6 +120,7 @@ object Sitting {
     fun schedule(context: Context) {
         val prefs = Prefs(context)
         val plan = prefs.running ?: return
+        if (plan.paused) return
         val next = plan.next(prefs.rung) ?: return
         val am = context.getSystemService(AlarmManager::class.java)
         val pi = alarmIntent(context, next.index)
@@ -156,7 +159,47 @@ object Sitting {
         prefs.aliveAt = System.currentTimeMillis()
     }
 
-    /** Ends the sitting early, by a long press: logged for the time actually sat. */
+    /**
+     * Pauses the sitting, by a long press: the bells wait, and the clock stops. Do Not Disturb
+     * stays as the sitting set it. Ending is then a choice of its own on the paused screen, so a
+     * long press can no longer end a sitting by accident (forum review, 12-20).
+     */
+    fun pause(context: Context) {
+        val prefs = Prefs(context)
+        val plan = prefs.running ?: return
+        if (plan.paused) return
+        val now = System.currentTimeMillis()
+        val p = plan.pause(now)
+        prefs.pauseChanged(p)
+        // Running up to here: a restart while paused logs the time sat before the pause.
+        prefs.aliveAt = now
+        context.getSystemService(AlarmManager::class.java).cancel(alarmIntent(context, 0))
+        _running.value = p
+        refresh(context)
+    }
+
+    /** Goes on after a pause: the bells still to come move on by the time paused. */
+    fun resume(context: Context) {
+        val prefs = Prefs(context)
+        val plan = prefs.running ?: return
+        if (!plan.paused) return
+        val p = plan.resume(System.currentTimeMillis())
+        prefs.pauseChanged(p)
+        _running.value = p
+        schedule(context)
+        refresh(context)
+    }
+
+    /** The service's notification says the sitting's state again. */
+    private fun refresh(context: Context) {
+        try {
+            context.startForegroundService(Intent(context, SitService::class.java).setAction(SitService.ACTION_REFRESH))
+        } catch (e: IllegalStateException) {
+            // Only from the open app, where a foreground service may always be started.
+        }
+    }
+
+    /** Ends the sitting early, from the paused screen: logged for the time actually sat. */
     fun endEarly(context: Context) {
         val plan = Prefs(context).running ?: return
         finish(context, plan.satBy(System.currentTimeMillis()))
