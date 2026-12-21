@@ -121,30 +121,35 @@ fun PracticeApp() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Tabs(c: AppState, tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit, onHabit: (Long) -> Unit, onArrange: () -> Unit) {
-    // Back from Breathe, Today or the log goes to Sit first, as from any tabbed screen of these apps.
+    // Back from Sit, Breathe or the log goes to Today first, as from any tabbed screen of these apps.
     BackHandler(enabled = tab != 0) { onTab(0) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
+            // As Messaging's bar (12-21, forum review t/16213 #10): the tabs in the bar, beside the
+            // cog, and no app title; Today first and the app opens on it, the log last. The bar
+            // draws the rule beneath.
             TopAppBarMMD(
-                title = { TextMMD(text = stringResource(R.string.app_name)) },
+                title = {
+                    StoneTabs(
+                        labels = listOf(
+                            stringResource(R.string.tab_today), stringResource(R.string.tab_sit),
+                            stringResource(R.string.tab_breathe), stringResource(R.string.tab_log),
+                        ),
+                        selected = tab,
+                        onSelect = onTab,
+                        rule = false,
+                    )
+                },
                 actions = { BarButton(Icons.Settings, stringResource(R.string.cd_settings), onSettings) },
             )
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            StoneTabs(
-                labels = listOf(
-                    stringResource(R.string.tab_sit), stringResource(R.string.tab_breathe),
-                    stringResource(R.string.tab_today), stringResource(R.string.tab_log),
-                ),
-                selected = tab,
-                onSelect = onTab,
-            )
             when (tab) {
-                0 -> SitTab(c)
-                1 -> BreatheTab()
-                2 -> TodayTab(c, onHabit = onHabit, onSit = { onTab(0) }, onArrange = onArrange)
+                0 -> TodayTab(c, onHabit = onHabit, onSit = { onTab(1) }, onArrange = onArrange)
+                1 -> SitTab(c)
+                2 -> BreatheTab()
                 else -> LogTab(c)
             }
         }
