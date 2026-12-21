@@ -36,6 +36,12 @@ import com.wanderwildwood.nikka.data.Prefs
 import com.wanderwildwood.nikka.data.Session
 import com.wanderwildwood.nikka.data.Stats
 import java.time.Instant
+import java.time.LocalDate
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import com.wanderwildwood.nikka.data.Habit
+import com.wanderwildwood.nikka.data.HabitOrder
 import java.time.ZoneId
 
 /** What a session's second line says: its length, and for breathing, the pattern first. */
@@ -48,14 +54,40 @@ fun sessionLine(context: Context, s: Session): String {
 }
 
 /**
- * Every sitting and breathing session, newest first, under a row to add a sitting by hand (a
- * retreat, a phone left at home). A press on one opens it to change its day, time, length or
- * note, or delete it.
+ * Every day something was done, newest first (12-21, his pick after forum review t/16213 #10:
+ * the log holds every habit, not only the sittings and the breathing): the day as a heading,
+ * its sittings and breathing sessions by the time they began, then the habits done or rested
+ * that day. Under a row to add a sitting by hand (a retreat, a phone left at home). A press on a
+ * session opens it to change its day, time, length or note, or delete it; a press on a habit
+ * opens its page, where past days are changed.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LogTab(c: AppState) {
+fun LogTab(c: AppState, onHabit: (Long) -> Unit) {
     val context = LocalContext.current
+    val zone = ZoneId.systemDefault()
     val sessions = remember(c.version) { c.store.sessions() }
+    // Meditation is ticked by its sittings, which are listed already.
+    val marks = remember(c.version) {
+        HabitOrder.sorted(c.store.habits()).filter { !it.builtin }.map { Triple(it, c.store.ticks(it.id), c.store.rests(it.id)) }
+    }
+    val days = remember(c.version, c.today) {
+        val sat = sessions.groupBy { Instant.ofEpochMilli(it.start).atZone(zone).toLocalDate() }
+        val all = (sat.keys + marks.flatMap { it.second + it.third }).filter { !it.isAfter(c.today) }.toSortedSet(compareByDescending { it })
+        all.map { day ->
+            LogDay(
+                day,
+                sat[day].orEmpty(),
+                marks.mapNotNull { (h, ticks, rests) ->
+                    when (day) {
+                        in ticks -> h to false
+                        in rests -> h to true
+                        else -> null
+                    }
+                },
+            )
+        }
+    }
     var open by remember { mutableStateOf<Session?>(null) }
     var adding by remember { mutableStateOf(false) }
     val state = rememberLazyListState()
@@ -76,7 +108,7 @@ fun LogTab(c: AppState) {
             }
             DottedRule(start = 20.dp, end = 20.dp)
         }
-        if (sessions.isEmpty()) {
+        if (days.isEmpty()) {
             item(key = "empty") {
                 TextMMD(
                     text = stringResource(R.string.log_empty),
@@ -85,26 +117,53 @@ fun LogTab(c: AppState) {
                 )
             }
         }
-        for (s in sessions) {
-            item(key = s.id) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { open = s }
-                        .testTag("session_${s.id}")
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                ) {
-                    TextMMD(text = Words.whenSat(context, s.start), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                    TextMMD(text = sessionLine(context, s), style = MaterialTheme.typography.bodyMedium)
-                    if (s.note.isNotBlank()) TextMMD(text = s.note, style = MaterialTheme.typography.labelSmall)
-                }
-                DottedRule(start = 20.dp, end = 20.dp)
+        for (d in days) {
+            item(key = "day_${d.day}") {
+                Heading(Words.longDay(d.day), Modifier.padding(horizontal = 20.dp))
             }
+            for (s in d.sessions) {
+                item(key = s.id) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { open = s }
+                            .testTag("session_${s.id}")
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                    ) {
+                        TextMMD(text = Words.time(context, s.start), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                        TextMMD(text = sessionLine(context, s), style = MaterialTheme.typography.bodyMedium)
+                        if (s.note.isNotBlank()) TextMMD(text = s.note, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            if (d.habits.isNotEmpty()) {
+                item(key = "habits_${d.day}") {
+                    // The day's habits on a line, each its own press.
+                    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)) {
+                        for ((h, rested) in d.habits) {
+                            val name = habitName(h)
+                            TextMMD(
+                                text = if (rested) stringResource(R.string.log_habit_rested, name) else name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier
+                                    .heightIn(min = 44.dp)
+                                    .clickable { onHabit(h.id) }
+                                    .testTag("log_habit_${h.id}_${d.day}")
+                                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                            )
+                        }
+                    }
+                }
+            }
+            item(key = "rule_${d.day}") { DottedRule(start = 20.dp, end = 20.dp) }
         }
     }
     if (adding) SessionDialog(c, null, onDismiss = { adding = false })
     open?.let { s -> SessionDialog(c, s, onDismiss = { open = null }) }
 }
+
+/** One day of the log: its sessions, and the habits done (false) or rested (true) that day. */
+private class LogDay(val day: LocalDate, val sessions: List<Session>, val habits: List<Pair<Habit, Boolean>>)
 
 /**
  * A sitting added by hand ([s] null), or a change to one already logged: its day (a stepper,

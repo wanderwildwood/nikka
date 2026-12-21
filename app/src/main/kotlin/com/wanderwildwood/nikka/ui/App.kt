@@ -150,7 +150,7 @@ private fun Tabs(c: AppState, tab: Int, onTab: (Int) -> Unit, onSettings: () -> 
                 0 -> TodayTab(c, onHabit = onHabit, onSit = { onTab(1) }, onArrange = onArrange)
                 1 -> SitTab(c)
                 2 -> BreatheTab()
-                else -> LogTab(c)
+                else -> LogTab(c, onHabit = onHabit)
             }
         }
     }

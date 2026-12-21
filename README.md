@@ -102,8 +102,9 @@ note.
 
 ## The log
 
-Every sitting, newest first: when it began, how long it was, how long it was meant to be when
-it ended early, and its note. Breathing sessions are there too, marked as breathing with their
+Every day something was done, newest first, under the day as a heading: each sitting, when
+it began, how long it was, how long it was meant to be when it ended early, and its note; then
+the habits done that day, and those rested. A press on a habit opens its page. Breathing sessions are there too, marked as breathing with their
 pattern, "Breathing · 4 · 7 · 8 · 5 min"; they do not tick meditation and are not counted
 among the sittings. A press opens an entry to change its day, time, length or note, or to
 delete it, which asks for a second press.

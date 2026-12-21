@@ -219,7 +219,7 @@
     <!-- ============================================================ -->
     <!-- Log tab -->
 
-    <string name="log_empty">Nothing sat yet. Each sitting is written here when it ends.</string>
+    <string name="log_empty">Nothing here yet. Each sitting is written here when it ends, and each habit on the day it is done.</string>
     <!-- In the dialog for one sitting: "Planned 20 min" -->
     <string name="log_planned">Planned %1$s</string>
     <string name="log_minutes_sat">Minutes sat</string>
@@ -327,6 +327,7 @@
     <string name="settings_show_meditation_note">Off hides its row. The timer and the log keep working.</string>
     <!-- The log: a sitting added by hand, or a change to one -->
     <string name="log_add">Add a sitting</string>
+    <string name="log_habit_rested">%1$s (rest day)</string>
     <string name="log_add_title">Add a sitting</string>
     <string name="log_edit_title">Change the sitting</string>
     <string name="log_today">Today</string>
