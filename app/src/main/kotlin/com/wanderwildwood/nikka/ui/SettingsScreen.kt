@@ -117,6 +117,8 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
                     }
                 }
             }
+            // In sections (12-21, forum review t/16213 #10): the sitting, the breathing, the habits, the look.
+            item(key = "sit_heading") { Heading(stringResource(R.string.settings_sit_heading)) }
             sittingRows(prefs, exactOn, v) { v++ }
             item(key = "bell") {
                 SettingRow(
@@ -136,6 +138,9 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
                     v++
                 }
             }
+            item(key = "breathe_heading") { Heading(stringResource(R.string.settings_breathe_heading)) }
+            breatheRows(prefs, v) { v++ }
+            item(key = "today_heading") { Heading(stringResource(R.string.settings_today_heading)) }
             item(key = "streaks") {
                 SwitchRow(stringResource(R.string.settings_show_streaks), showStreaks, stringResource(R.string.settings_show_streaks_note)) { on ->
                     prefs.showStreaks = on
@@ -148,6 +153,7 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
                     showMeditation = on
                 }
             }
+            item(key = "display_heading") { Heading(stringResource(R.string.settings_display_heading)) }
             item(key = "dark") {
                 SwitchRow(stringResource(R.string.settings_dark), DarkMode.on) {
                     DarkMode.set(context, it)

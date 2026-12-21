@@ -4,8 +4,6 @@ import android.app.Activity
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,19 +47,13 @@ import com.wanderwildwood.nikka.sit.Plan
 import com.wanderwildwood.nikka.sit.Sitting
 import kotlinx.coroutines.delay
 import java.time.ZoneId
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 
-private val PRESETS = listOf(5, 10, 15, 20, 30, 45, 60)
+// Four lengths and Other (12-21, forum review t/16213 #10): any other length is typed.
+private val PRESETS = listOf(5, 10, 15, 30)
 
 /**
  * The sitting as it will be set going, and nothing else (mock B, "the circle", 12-20): the length
@@ -89,24 +81,10 @@ fun SitTab(c: AppState) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
-        val ink = MaterialTheme.colorScheme.onSurface
         val word = pluralStringResource(R.plurals.minutes_word, minutes)
         val change = stringResource(R.string.sit_length_change, minutes.toString(), word)
-        Box(
-            Modifier
-                .size(225.dp)
-                .clip(CircleShape)
-                .border(2.dp, ink, CircleShape)
-                .clickable { pickLength = true }
-                .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = change }
-                .testTag("length"),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                // A figure, like a speedometer's: exempt from the type scale.
-                TextMMD(text = minutes.toString(), fontSize = 78.sp, lineHeight = 78.sp, fontWeight = FontWeight.Medium, modifier = Modifier.testTag("minutes"))
-                TextMMD(text = word, style = MaterialTheme.typography.titleMedium)
-            }
+        Ring(Modifier.testTag("length"), said = change, onClick = { pickLength = true }) {
+            MinutesFigure(minutes, word)
         }
         Spacer(Modifier.height(16.dp))
         TextMMD(
@@ -146,6 +124,16 @@ fun SitTab(c: AppState) {
 
 private const val OTHER = -1
 
+/** The length as the circle shows it: the minutes as a figure, the word beneath. */
+@Composable
+private fun MinutesFigure(minutes: Int, word: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // A figure, like a speedometer's: exempt from the type scale.
+        TextMMD(text = minutes.toString(), fontSize = 78.sp, lineHeight = 78.sp, fontWeight = FontWeight.Medium, modifier = Modifier.testTag("minutes"))
+        TextMMD(text = word, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
 @Composable
 private fun OtherLengthDialog(minutes: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) {
     // Empty, with the length now as its hint: typing replaces it rather than adding to it.
@@ -184,9 +172,11 @@ fun SessionScreen(plan: Plan) {
 }
 
 /**
- * While you sit: the screen dark, its light down, and nothing on it that changes, so the panel is
- * not redrawn until the warm-up gives way to the sitting or the sitting ends. It turns itself off
- * as it always would. A long press anywhere pauses the sitting; Back leaves it running.
+ * While you sit: the Sit tab's circle on the app's own page (white, or black in dark mode), with
+ * the length in it, and the light turned down (12-21, forum review t/16213 #10; before, the
+ * screen went black). Nothing on it changes, so the panel is not redrawn until the warm-up gives
+ * way to the sitting or the sitting ends. It turns itself off as it always would. A long press
+ * anywhere pauses the sitting; Back leaves it running.
  */
 @Composable
 private fun SittingScreen(plan: Plan) {
@@ -196,14 +186,8 @@ private fun SittingScreen(plan: Plan) {
     DisposableEffect(Unit) {
         val window = activity?.window
         val before = window?.attributes?.screenBrightness
-        val bar = window?.statusBarColor
         window?.attributes = window?.attributes?.apply { screenBrightness = 0f }
-        // The status bar goes dark with the rest, its icons light.
-        window?.statusBarColor = android.graphics.Color.BLACK
-        window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = false }
         onDispose {
-            if (bar != null) window.statusBarColor = bar
-            window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView).isAppearanceLightStatusBars = true }
             window?.attributes = window?.attributes?.apply {
                 screenBrightness = before ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
@@ -216,10 +200,11 @@ private fun SittingScreen(plan: Plan) {
             warming = false
         }
     }
+    val minutes = ((plan.plannedSec + 30) / 60).coerceAtLeast(1)
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(MaterialTheme.colorScheme.surface)
             .testTag("session")
             .pointerInput(plan) { detectTapGestures(onLongPress = { Sitting.pause(context) }) },
     ) {
@@ -227,20 +212,19 @@ private fun SittingScreen(plan: Plan) {
             TextMMD(
                 text = stringResource(if (warming) R.string.session_warming else R.string.session_sitting),
                 style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(16.dp))
+            Ring { MinutesFigure(minutes, pluralStringResource(R.plurals.minutes_word, minutes)) }
+            Spacer(Modifier.height(16.dp))
             TextMMD(
                 text = if (warming) stringResource(R.string.session_first_bell, Words.time(context, plan.sitStart))
                 else stringResource(R.string.session_until, Words.time(context, plan.end)),
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White,
             )
         }
         TextMMD(
             text = stringResource(R.string.session_hold),
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White,
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp),
         )

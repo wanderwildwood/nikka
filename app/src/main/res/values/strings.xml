@@ -111,7 +111,6 @@
         <item quantity="other">one breath every %1$d seconds</item>
     </plurals>
     <!-- The pattern with equal sides: in, hold, out, hold -->
-    <string name="breath_box">Box</string>
     <string name="breath_other_title">Your own pattern</string>
     <string name="breath_field_in">Breathe in (seconds)</string>
     <string name="breath_field_hold">Hold full (seconds)</string>
@@ -246,6 +245,13 @@
     <string name="settings_dnd">Do not disturb while sitting</string>
     <string name="settings_dnd_note">Alarms only, so the bells still ring</string>
     <string name="settings_backup_heading">Backup</string>
+    <string name="settings_sit_heading">Sit</string>
+    <string name="settings_breathe_heading">Breathe</string>
+    <string name="settings_today_heading">Today</string>
+    <string name="settings_display_heading">Display</string>
+    <string name="breath_pattern_title">Breathing pattern</string>
+    <string name="breath_pattern_change">Pattern: %1$s. Change</string>
+    <string name="breath_box_named">Box, %1$s</string>
     <string name="settings_save_backup">Save a backup</string>
     <string name="settings_save_backup_note">Habits, ticks and the log, as one file where you choose</string>
     <string name="settings_restore">Restore from a backup</string>

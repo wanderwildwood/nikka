@@ -41,8 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.foundation.layout.width
 import com.mudita.mmd.components.buttons.ButtonMMD
-import com.mudita.mmd.components.divider.HorizontalDividerMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.wanderwildwood.nikka.R
 import com.wanderwildwood.nikka.data.Prefs
@@ -51,66 +52,57 @@ import com.wanderwildwood.nikka.sit.BreathCue
 import com.wanderwildwood.nikka.sit.BreathRun
 import com.wanderwildwood.nikka.sit.Breathing
 import kotlinx.coroutines.delay
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 
-private val BREATH_MINUTES = listOf(1, 2, 3, 5, 10, 15)
-
-/** A breathing session as it will be set going: the pattern, its length, its cue, and Start. */
+/**
+ * A breathing session as it will be set going (12-21, forum review t/16213 #10, like the Sit
+ * tab): the pattern in the circle, which is pressed to change it, a line on its pace and one on
+ * its length, and Start. The length and the cue live in Settings.
+ */
 @Composable
 fun BreatheTab() {
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
     var v by remember { mutableIntStateOf(0) }
-    val breath = remember(v) { prefs.breath }
-    val minutes = remember(v) { prefs.breathMinutes }
-    val cue = remember(v) { prefs.breathCue }
+    // Read again on every return, as Settings may have changed them.
+    var checks by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        checks++
+        onPauseOrDispose { }
+    }
+    val breath = remember(v, checks) { prefs.breath }
+    val minutes = remember(checks) { prefs.breathMinutes }
+    var pickPattern by remember { mutableStateOf(false) }
     var pickOther by remember { mutableStateOf(false) }
-    var pickLength by remember { mutableStateOf(false) }
-    var pickCue by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(10.dp))
-        // A figure, like the Sit tab's minutes: exempt from the type scale. A long pattern
-        // ("20 · 20 · 20 · 20") steps down until it fits on one line.
-        FittedFigure(breath.figure(), Modifier.fillMaxWidth().testTag("breath_figure"))
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.weight(1f))
+        Ring(Modifier.testTag("breath_pattern"), said = stringResource(R.string.breath_pattern_change, breath.figure()), onClick = { pickPattern = true }) {
+            // A figure, like the Sit tab's minutes: exempt from the type scale. A long pattern
+            // ("20 · 20 · 20 · 20") steps down until it fits inside the circle on one line.
+            FittedFigure(breath.figure(), Modifier.width(RING_SIZE - 40.dp).testTag("breath_figure"))
+        }
+        Spacer(Modifier.height(16.dp))
         TextMMD(
             text = breathLine(breath),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (preset in Breath.PRESETS) {
-                val label = if (preset == Breath.BOX) stringResource(R.string.breath_box)
-                else preset.phases.joinToString("-") { it.sec.toString() }
-                HouseButton(label, { prefs.breath = preset; v++ }, Modifier.weight(1f).testTag("breath_$label").semantics { role = Role.RadioButton; selected = breath == preset }, on = breath == preset)
-            }
-            HouseButton(
-                stringResource(R.string.sit_other), { pickOther = true },
-                Modifier.weight(1f).testTag("breath_other").semantics { role = Role.RadioButton; selected = breath !in Breath.PRESETS }, on = breath !in Breath.PRESETS,
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        HorizontalDividerMMD(thickness = 1.dp)
         // The rounds beside the minutes: a slow pattern makes one round longer than a short length.
         val rounds = breath.rounds(minutes)
-        SettingRow(
-            stringResource(R.string.breath_length),
-            stringResource(
+        TextMMD(
+            text = stringResource(
                 R.string.breath_length_value,
                 pluralStringResource(R.plurals.minutes_long, minutes, minutes.toString()),
                 pluralStringResource(R.plurals.breath_done_rounds, rounds, rounds),
             ),
-        ) { pickLength = true }
-        SettingRow(stringResource(R.string.breath_cue), cueName(cue)) { pickCue = true }
+            style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("breath_length"),
+        )
         Spacer(Modifier.weight(1f))
         ButtonMMD(
             onClick = { Breathing.start(context, minutes, thenSit = false) },
@@ -119,17 +111,21 @@ fun BreatheTab() {
         Spacer(Modifier.height(20.dp))
     }
 
+    if (pickPattern) {
+        val options = Breath.PRESETS.indices.map { i ->
+            val preset = Breath.PRESETS[i]
+            i to (if (preset == Breath.BOX) stringResource(R.string.breath_box_named, preset.phases.joinToString("-") { it.sec.toString() })
+            else preset.phases.joinToString("-") { it.sec.toString() })
+        } + (OTHER_PATTERN to stringResource(R.string.sit_other))
+        val chosen = Breath.PRESETS.indexOf(breath).takeIf { it >= 0 } ?: OTHER_PATTERN
+        OptionsDialog(stringResource(R.string.breath_pattern_title), options, chosen,
+            onPick = { if (it == OTHER_PATTERN) pickOther = true else { prefs.breath = Breath.PRESETS[it]; v++ } },
+            onDismiss = { pickPattern = false })
+    }
     if (pickOther) OtherBreathDialog(breath, onSet = { prefs.breath = it; v++ }, onDismiss = { pickOther = false })
-    if (pickLength) {
-        val names = BREATH_MINUTES.map { it to pluralStringResource(R.plurals.minutes_long, it, it.toString()) }
-        OptionsDialog(stringResource(R.string.breath_length), names, minutes,
-            onPick = { prefs.breathMinutes = it; v++ }, onDismiss = { pickLength = false })
-    }
-    if (pickCue) {
-        OptionsDialog(stringResource(R.string.breath_cue), BreathCue.ALL.map { it to cueName(it) }, cue,
-            onPick = { prefs.breathCue = it; v++ }, onDismiss = { pickCue = false })
-    }
 }
+
+private const val OTHER_PATTERN = -1
 
 /** The figure at the largest size, 64sp down to 32, that fits the width on one line. */
 @Composable
@@ -172,16 +168,6 @@ private fun breathLine(breath: Breath): String {
     }
     return stringResource(R.string.breath_line, names, pace)
 }
-
-@Composable
-private fun cueName(cue: Int): String = stringResource(
-    when (cue) {
-        BreathCue.TONE -> R.string.cue_tone
-        BreathCue.BOTH -> R.string.cue_both
-        BreathCue.SCREEN -> R.string.cue_screen
-        else -> R.string.cue_vibrate
-    },
-)
 
 /**
  * A pattern of one's own: four fields, in pairs, each empty with the pattern now as its hint,
@@ -231,7 +217,7 @@ private fun OtherBreathDialog(breath: Breath, onSet: (Breath) -> Unit, onDismiss
 
 /**
  * While breathing: the app's own light screen, kept awake, with the phase in words, the seconds
- * left in it, and the round. The seconds change once a second and the words once a phase, so
+ * left in it in the circle the Breathe tab shows, and the round. The seconds change once a second and the words once a phase, so
  * the panel is redrawn no more than that. The cues are timed here, on screen, which is why
  * leaving the app ends the session. A long press ends it early, or, when a sitting follows,
  * moves on to the sitting; Back ends both.
@@ -302,8 +288,12 @@ fun BreathingScreen(run: BreathRun) {
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.testTag("breath_phase"),
             )
-            // A figure, like the Sit tab's minutes: exempt from the type scale.
-            TextMMD(text = left.toString(), fontSize = 96.sp, fontWeight = FontWeight.Medium, modifier = Modifier.testTag("breath_left"))
+            Spacer(Modifier.height(16.dp))
+            Ring {
+                // A figure, like the Sit tab's minutes: exempt from the type scale.
+                TextMMD(text = left.toString(), fontSize = 96.sp, fontWeight = FontWeight.Medium, modifier = Modifier.testTag("breath_left"))
+            }
+            Spacer(Modifier.height(16.dp))
             TextMMD(
                 text = stringResource(R.string.breath_round, round + 1, run.rounds),
                 style = MaterialTheme.typography.bodyLarge,
