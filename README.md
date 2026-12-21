@@ -15,25 +15,27 @@ ships with.
 
 | | |
 |---|---|
-| ![Sit: a timer with an interval bell](screenshots/1-sit.png) | ![The Breathe tab set to 4-7-8: in, hold, out](screenshots/2-breathe.png) |
+| ![Sit: the length in a circle, with an interval bell](screenshots/1-sit.png) | ![The Breathe tab: 4-7-8 in a circle](screenshots/2-breathe.png) |
 | ![Today's habits with their cue lines and streaks](screenshots/3-today.png) | ![The log of sittings, one with a note](screenshots/4-log.png) |
 
 ## Sitting
 
-- **Any length.** Seven presets from 5 to 60 minutes, or **Other** for anything up to ten hours.
+- **Any length.** The Sit tab shows the length in a circle; a press on it offers 5, 10, 15 and
+  30 minutes, or **Other** for anything up to ten hours.
 - **A warm-up** of up to two minutes before the first bell, to settle. **An interval bell**
-  every 5 to 30 minutes, if you want one. One strike of the bowl as the sitting begins and at
+  every 5 to 30 minutes, if you want one. Both are in **Settings → Sit**. One strike of the bowl as the sitting begins and at
   each interval, three at the end.
 - **The bells ring on the alarm stream**, so the alarm volume sets how loud they are. They ring
   with the media volume down and with the ringer silenced. **Settings → Try the bell** plays
   one.
-- **The screen goes dark while you sit**, its light turned down, and nothing on it changes, so
-  the panel is not redrawn until the sitting ends. It turns itself off as it always would.
+- **The screen stays still while you sit**: the same circle on the app's own page, its light
+  turned down, and nothing on it changes, so the panel is not redrawn until the sitting ends. It turns itself off as it always would.
 - **The bells come on time with the screen off**, in Doze, and after the app has been stopped:
   each one is an exact alarm, and the end bell is an alarm clock, which Doze always lets
   through. A quiet notification says when the sitting ends.
-- **Hold anywhere to end early.** A sitting ended early is still logged, for the time actually
-  sat. **Back** leaves the sitting running.
+- **Hold anywhere to pause.** The paused screen says how long you have sat, with **Go on** and
+  **End the sitting**; the bells wait while the clock stops. A sitting ended early is still
+  logged, for the time actually sat. **Back** leaves the sitting running.
 - **Do not disturb while sitting**, in Settings, turns on alarms-only Do Not Disturb for the
   length of each sitting and puts it back afterwards. It needs the phone's permission once. If
   the phone restarts during a sitting, the sitting ends there and Do Not Disturb goes back. It
@@ -47,27 +49,29 @@ note.
 
 ## Breathing
 
-- **A pattern to breathe by.** 4-7-8, 6-6 and Box (4-4-4-4) are a press away, or **Other** for
-  your own: seconds in, holding full, out and holding empty, up to 20 each. The tab shows the
-  pattern as a large figure, with what each number is and how many breaths it makes a minute.
+- **A pattern to breathe by.** The Breathe tab shows the pattern in a circle, with what each
+  number is and how many breaths it makes a minute. A press on the circle offers 4-7-8, 6-6 and
+  Box (4-4-4-4), or **Other** for your own: seconds in, holding full, out and holding empty, up
+  to 20 each.
 - **Any of 1 to 15 minutes**, rounded up to whole rounds, so a session never stops mid-breath.
+  The length and the cue are in **Settings → Breathe**.
 - **A cue at each change**, so it can be followed with the eyes shut: a buzz, a soft tone, both,
   or nothing but the screen. In and out feel and sound different; a hold is the faintest tick.
   The tones play at the alarm volume, as the bells do.
 - **The screen stays awake while you breathe**, on the app's usual light page: the phase in
-  words, the seconds left in it, and the round. It changes once a second and no more. Hold
+  words, the seconds left in it in the circle, and the round. It changes once a second and no more. Hold
   anywhere to end early; **Back** or leaving the app ends it too, since the cues are timed on
   screen.
 - **Logged, but apart from meditation.** Each session of ten seconds or more goes in the log
   with its pattern. It does not tick meditation or count toward its streak.
-- **Breathe before a sitting.** The Sit tab's **Warm-up** can be two or five minutes of
+- **Breathe before a sitting.** **Settings → Warm-up** can be two or five minutes of
   breathing, in the Breathe tab's pattern and cue. When the breathing ends, or with a long
   press, the sitting begins at once. **Back** ends both.
 
 ## Habits
 
-- **Today** lists every habit with a box for today. Meditation is ticked by any sitting, not by
-  hand; the others are ticked with a press. **Settings → Meditation on Today** hides its row
+- **Today**, the first tab and the one the app opens on, lists every habit with a box for
+  today. Meditation is ticked by any sitting, not by hand; the others are ticked with a press. **Settings → Meditation on Today** hides its row
   for anyone who uses Practice only for habits; the timer and the log keep working.
 - **A cue for each habit**, if you want one: **When** in the habit's dialog takes a few words
   of your own, such as "after breakfast", and Today shows it on the habit's line: "After
