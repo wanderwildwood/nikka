@@ -1,6 +1,7 @@
 package com.wanderwildwood.nikka
 
 import com.wanderwildwood.nikka.ui.DarkSelection
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,10 +19,16 @@ import com.wanderwildwood.nikka.sit.Sitting
 import com.wanderwildwood.nikka.ui.houseTypography
 import java.io.File
 import com.wanderwildwood.nikka.ui.PracticeApp
+import com.wanderwildwood.nikka.ui.TextSize
 import com.wanderwildwood.nikka.ui.monochrome
 import com.wanderwildwood.nikka.ui.ArmedScope
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        TextSize.over(newBase)?.let(::applyOverrideConfiguration)
+    }
 
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {

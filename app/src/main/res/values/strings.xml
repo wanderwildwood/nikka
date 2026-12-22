@@ -369,6 +369,10 @@
     <string name="dark_follow">Follow the phone</string>
     <string name="dark_on">On</string>
     <string name="dark_off">Off</string>
+    <string name="settings_text_size">Text size</string>
+    <string name="text_size_normal">Normal</string>
+    <string name="text_size_large">Large</string>
+    <string name="text_size_larger">Larger</string>
     <string name="page_arrow_previous">Previous page</string>
     <string name="page_arrow_next">Next page</string>
     <string name="selection_more">More</string>

@@ -1,6 +1,9 @@
 package com.wanderwildwood.nikka.ui
 
+import android.app.Activity
 import android.app.NotificationManager
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.BackHandler
@@ -48,6 +51,8 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
     var hiddenTabs by remember { mutableStateOf(prefs.hiddenTabs) }
     var dark by remember { mutableStateOf(DarkChoice.read(context)) }
     var pickDark by remember { mutableStateOf(false) }
+    var pickSize by remember { mutableStateOf(false) }
+    val size = remember { TextSize.read(context) }
 
     // Read again on every return from the phone's settings, where these are changed.
     var checks by remember { mutableIntStateOf(0) }
@@ -177,6 +182,9 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
             item(key = "dark") {
                 SettingRow(stringResource(R.string.settings_dark), darkName(dark)) { pickDark = true }
             }
+            item(key = "size") {
+                SettingRow(stringResource(R.string.settings_text_size), sizeName(size)) { pickSize = true }
+            }
             item(key = "backup") { Heading(stringResource(R.string.settings_backup_heading)) }
             item(key = "save") {
                 SettingRow(stringResource(R.string.settings_save_backup), stringResource(R.string.settings_save_backup_note)) {
@@ -197,7 +205,30 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
             onPick = { DarkChoice.choose(context, it); dark = it }, onDismiss = { pickDark = false },
         )
     }
+    if (pickSize) {
+        OptionsDialog(
+            stringResource(R.string.settings_text_size), TextSize.values().map { it to sizeName(it) }, size,
+            // The size belongs to the activity, so it starts over; Settings and its place in the list are kept.
+            onPick = { if (it != size) { TextSize.choose(context, it); context.findActivity()?.recreate() } },
+            onDismiss = { pickSize = false },
+        )
+    }
 }
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Composable
+private fun sizeName(size: TextSize): String = stringResource(
+    when (size) {
+        TextSize.NORMAL -> R.string.text_size_normal
+        TextSize.LARGE -> R.string.text_size_large
+        TextSize.LARGER -> R.string.text_size_larger
+    },
+)
 
 @Composable
 private fun darkName(choice: DarkChoice): String = stringResource(
