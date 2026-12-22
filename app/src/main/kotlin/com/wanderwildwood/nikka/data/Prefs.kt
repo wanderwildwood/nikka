@@ -124,10 +124,21 @@ class Prefs(context: Context) {
         get() = p.getLong("run_shutdown", -1L)
         set(v) { p.edit().putLong("run_shutdown", v).commit() }
 
-    /** The interruption filter in force before this app set Do Not Disturb; -1 when it did not. */
-    var filterBefore: Int
-        get() = p.getInt("filter_before", -1)
-        set(v) { p.edit().putInt("filter_before", v).commit() }
+    /** The id Android gave the app's own Do Not Disturb rule (see Quiet); null when it has none. */
+    var quietRule: String?
+        get() = p.getString("quiet_rule", null)
+        set(v) { p.edit().putString("quiet_rule", v).commit() }
+
+    /**
+     * The interruption filter 0.2.19 and earlier saved before setting Do Not Disturb, handed over
+     * once and then forgotten; -1 for none.
+     */
+    fun takeOldFilter(): Int {
+        if (!p.contains("filter_before")) return -1
+        val held = p.getInt("filter_before", -1)
+        p.edit().remove("filter_before").commit()
+        return held
+    }
 
     /** The sitting just ended, shown once with a place for a note; -1 for none. */
     var justEnded: Long

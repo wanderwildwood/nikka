@@ -16,7 +16,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- A buzz at each change of breath, when the breathing cue is set to vibrate. -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- After a restart, to end a sitting the restart cut off and put Do Not Disturb back. -->
+    <!-- After a restart, to end a sitting the restart cut off, and its Do Not Disturb with it. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <queries>
@@ -64,6 +64,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- What the phone's Do Not Disturb settings open when Practice's own rule is tapped
+             there. It shows nothing and brings the app to the front. Exported because Settings,
+             another app, starts it. -->
+        <activity
+            android:name=".sit.QuietRuleActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay" />
 
         <service
             android:name=".sit.SitService"

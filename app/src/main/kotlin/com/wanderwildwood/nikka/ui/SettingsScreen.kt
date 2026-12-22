@@ -31,6 +31,7 @@ import com.wanderwildwood.nikka.data.Backup
 import com.wanderwildwood.nikka.data.DuraSpeed
 import com.wanderwildwood.nikka.data.Prefs
 import com.wanderwildwood.nikka.sit.Bell
+import com.wanderwildwood.nikka.sit.Quiet
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -137,6 +138,7 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
             item(key = "dnd") {
                 SwitchRow(stringResource(R.string.settings_dnd), dnd, stringResource(R.string.settings_dnd_note)) { on ->
                     prefs.doNotDisturb = on
+                    if (!on) Quiet(context).drop()
                     if (on && !policy) open(Intent(AndroidSettings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                     v++
                 }

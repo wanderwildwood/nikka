@@ -37,12 +37,16 @@ ships with.
   **End the sitting**; the bells wait while the clock stops. A sitting ended early is still
   logged, for the time actually sat. **Back** leaves the sitting running.
 - **Do not disturb while sitting**, in Settings, turns on alarms-only Do Not Disturb for the
-  length of each sitting and puts it back afterwards. It needs the phone's permission once. If
-  the phone restarts during a sitting, the sitting ends there and Do Not Disturb goes back. It
-  is logged up to the last moment Practice knows it was running: the phone shutting down, a
-  bell, or the app being opened or left. If the battery runs out before any of these, nothing
-  of it is logged. If the app was stopped (see DuraSpeed
-  below), that waits until Practice is next opened.
+  length of each sitting. It needs the phone's permission once. It is a rule of Practice's own,
+  named "Sitting in Practice" where the phone's settings list such rules, so when the sitting
+  ends only that ends: your own Do Not Disturb and its schedules stay as you have them. If the
+  phone is on total silence, that holds too, and the bells are silent with it. Turning the
+  switch off takes the rule away.
+- **If the phone restarts during a sitting**, the sitting ends there and its Do Not Disturb with
+  it. It is logged up to the last moment Practice knows it was running: the phone shutting down,
+  a bell, or the app being opened or left. If the battery runs out before any of these, nothing
+  of it is logged. If the app was stopped (see DuraSpeed below), that waits until Practice is
+  next opened.
 
 When a sitting ends you see how long it was, the streak it keeps, and a field for a one-line
 note.

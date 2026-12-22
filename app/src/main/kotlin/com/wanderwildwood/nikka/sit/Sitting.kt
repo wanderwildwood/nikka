@@ -1,7 +1,6 @@
 package com.wanderwildwood.nikka.sit
 
 import android.app.AlarmManager
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -39,6 +38,7 @@ object Sitting {
      * may start the foreground service.
      */
     fun load(context: Context) {
+        ready(context)
         val prefs = Prefs(context)
         _running.value = prefs.running
         _ended.value = prefs.justEnded
@@ -65,6 +65,15 @@ object Sitting {
         }
     }
 
+    /**
+     * Do Not Disturb set right for a new process ([Quiet.ready]): on only if a sitting is under
+     * way, and not one that a restart of the phone cut off.
+     */
+    private fun ready(context: Context) {
+        val plan = Prefs(context).running
+        Quiet.ready(context, sitting = plan != null && !plan.beganBefore(bootedAt(System.currentTimeMillis())))
+    }
+
     /** When the phone last started, on the wall clock, seen at [now]. */
     private fun bootedAt(now: Long): Long = now - SystemClock.elapsedRealtime()
 
@@ -73,6 +82,7 @@ object Sitting {
      * a sitting that follows a breathing session: the breathing was the warm-up.
      */
     fun start(context: Context, warmup: Boolean = true) {
+        ready(context)
         val prefs = Prefs(context)
         val plan = Plan(
             start = System.currentTimeMillis(),
@@ -84,7 +94,7 @@ object Sitting {
         prefs.justEnded = -1
         _ended.value = -1
         _running.value = plan
-        quiet(context, prefs, on = true)
+        Quiet(context).begin()
         context.startForegroundService(Intent(context, SitService::class.java).setAction(SitService.ACTION_START))
     }
 
@@ -95,6 +105,7 @@ object Sitting {
      * that comes late, after Doze held it, rings once for everything due by then.
      */
     fun bell(context: Context, onSound: (end: Boolean) -> Unit) {
+        ready(context)
         val prefs = Prefs(context)
         val plan = prefs.running ?: return
         // Paused: no bell is due until it goes on.
@@ -139,6 +150,7 @@ object Sitting {
      * restart came, is left alone.
      */
     fun endAfterRestart(context: Context) {
+        ready(context)
         val prefs = Prefs(context)
         val plan = prefs.running ?: return
         val bootAt = bootedAt(System.currentTimeMillis())
@@ -209,11 +221,12 @@ object Sitting {
         val prefs = Prefs(context)
         val plan = prefs.running ?: return
         context.getSystemService(AlarmManager::class.java).cancel(alarmIntent(context, 0))
+        // First, so that nothing going wrong below can leave the phone quiet.
+        Quiet(context).end()
         // A warm-up left before the first bell is not a sitting.
         val id = if (satSec > 0) Store.get(context).addSession(plan.sitStart, plan.plannedSec, satSec) else -1L
         prefs.running = null
         prefs.justEnded = id
-        quiet(context, prefs, on = false)
         _running.value = null
         _ended.value = id
         try {
@@ -226,24 +239,6 @@ object Sitting {
     fun noteDone(context: Context) {
         Prefs(context).justEnded = -1
         _ended.value = -1
-    }
-
-    /**
-     * Do Not Disturb for the length of a sitting, alarms only, so the bells still ring and
-     * nothing else does. Put back afterwards as it was, unless the person changed it meanwhile.
-     */
-    private fun quiet(context: Context, prefs: Prefs, on: Boolean) {
-        val nm = context.getSystemService(NotificationManager::class.java)
-        if (!nm.isNotificationPolicyAccessGranted) return
-        if (on && prefs.doNotDisturb) {
-            prefs.filterBefore = nm.currentInterruptionFilter
-            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
-        } else if (!on && prefs.filterBefore >= 0) {
-            if (nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS) {
-                nm.setInterruptionFilter(prefs.filterBefore)
-            }
-            prefs.filterBefore = -1
-        }
     }
 
     // One PendingIntent for every bell, so setting the next replaces the last and a cancel
