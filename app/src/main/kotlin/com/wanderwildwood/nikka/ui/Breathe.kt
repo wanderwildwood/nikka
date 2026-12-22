@@ -43,6 +43,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.mudita.mmd.components.buttons.ButtonMMD
 import com.mudita.mmd.components.text.TextMMD
 import com.wanderwildwood.nikka.R
@@ -196,16 +198,19 @@ private fun OtherBreathDialog(breath: Breath, onSet: (Breath) -> Unit, onDismiss
             keyboardNow?.show()
         }
         TextMMD(text = stringResource(R.string.breath_other_title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Field(stringResource(R.string.breath_field_in), inText, { inText = digits(it) }, hint = breath.inSec.toString(), number = true, modifier = Modifier.weight(1f).focusRequester(first))
-            Field(stringResource(R.string.breath_field_hold), holdText, { holdText = digits(it) }, hint = breath.holdSec.toString(), number = true, modifier = Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Field(stringResource(R.string.breath_field_out), outText, { outText = digits(it) }, hint = breath.outSec.toString(), number = true, modifier = Modifier.weight(1f))
-            Field(stringResource(R.string.breath_field_rest), restText, { restText = digits(it) }, hint = breath.restSec.toString(), number = true, modifier = Modifier.weight(1f))
-        }
-        if (tried && value == null) {
-            TextMMD(text = stringResource(R.string.breath_other_range, Breath.MAX_SEC), style = MaterialTheme.typography.labelSmall)
+        // The fields scroll and the buttons stay, for when the keyboard leaves them too little room.
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Field(stringResource(R.string.breath_field_in), inText, { inText = digits(it) }, hint = breath.inSec.toString(), number = true, modifier = Modifier.weight(1f).focusRequester(first))
+                Field(stringResource(R.string.breath_field_hold), holdText, { holdText = digits(it) }, hint = breath.holdSec.toString(), number = true, modifier = Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Field(stringResource(R.string.breath_field_out), outText, { outText = digits(it) }, hint = breath.outSec.toString(), number = true, modifier = Modifier.weight(1f))
+                Field(stringResource(R.string.breath_field_rest), restText, { restText = digits(it) }, hint = breath.restSec.toString(), number = true, modifier = Modifier.weight(1f))
+            }
+            if (tried && value == null) {
+                TextMMD(text = stringResource(R.string.breath_other_range, Breath.MAX_SEC), style = MaterialTheme.typography.labelSmall)
+            }
         }
         Spacer(Modifier.height(8.dp))
         DialogButton(stringResource(R.string.set), filled = true) {

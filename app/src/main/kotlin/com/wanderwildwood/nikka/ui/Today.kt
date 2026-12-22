@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import android.content.Context
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.checkbox.CheckboxMMD
 import com.mudita.mmd.components.divider.HorizontalDividerMMD
@@ -266,26 +268,29 @@ fun HabitDialog(habit: Habit?, onSave: (String, Int, String) -> Unit, onDismiss:
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                 )
-                if (habit?.builtin != true) {
-                    Field(stringResource(R.string.habit_name), name, { name = it.replace('\n', ' ').take(60) }, hint = stringResource(R.string.habit_name_hint), modifier = Modifier.focusRequester(nameField))
-                }
-                if (tried && name.isBlank() && habit?.builtin != true) {
-                    TextMMD(text = stringResource(R.string.habit_name_needed), style = MaterialTheme.typography.labelSmall)
-                }
-                // When or after what it is done, in the person's own words; meditation's too.
-                Field(stringResource(R.string.habit_cue), cue, { cue = it.replace('\n', ' ').take(40) }, hint = stringResource(R.string.habit_cue_hint))
-                Spacer(Modifier.height(8.dp))
-                ChoiceRow(stringResource(R.string.habit_daily), daily) { daily = true }
-                ChoiceRow(stringResource(R.string.habit_weekly), !daily) { daily = false }
-                if (!daily) {
-                    Row(Modifier.fillMaxWidth().padding(start = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                        StepButton("−", enabled = perWeek > 1) { perWeek-- }
-                        TextMMD(
-                            text = stringResource(R.string.habit_times_a_week, perWeek.toString()),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(horizontal = 12.dp).testTag("per_week"),
-                        )
-                        StepButton("+", enabled = perWeek < 6) { perWeek++ }
+                // The fields scroll and the buttons stay: in a large phone font they are taller than the screen.
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    if (habit?.builtin != true) {
+                        Field(stringResource(R.string.habit_name), name, { name = it.replace('\n', ' ').take(60) }, hint = stringResource(R.string.habit_name_hint), modifier = Modifier.focusRequester(nameField))
+                    }
+                    if (tried && name.isBlank() && habit?.builtin != true) {
+                        TextMMD(text = stringResource(R.string.habit_name_needed), style = MaterialTheme.typography.labelSmall)
+                    }
+                    // When or after what it is done, in the person's own words; meditation's too.
+                    Field(stringResource(R.string.habit_cue), cue, { cue = it.replace('\n', ' ').take(40) }, hint = stringResource(R.string.habit_cue_hint))
+                    Spacer(Modifier.height(8.dp))
+                    ChoiceRow(stringResource(R.string.habit_daily), daily) { daily = true }
+                    ChoiceRow(stringResource(R.string.habit_weekly), !daily) { daily = false }
+                    if (!daily) {
+                        Row(Modifier.fillMaxWidth().padding(start = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                            StepButton("−", enabled = perWeek > 1) { perWeek-- }
+                            TextMMD(
+                                text = stringResource(R.string.habit_times_a_week, perWeek.toString()),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f, fill = false).padding(horizontal = 12.dp).testTag("per_week"),
+                            )
+                            StepButton("+", enabled = perWeek < 6) { perWeek++ }
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
