@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 import com.wanderwildwood.nikka.R
+import com.wanderwildwood.nikka.data.Prefs
 import com.wanderwildwood.nikka.data.Store
 import com.wanderwildwood.nikka.sit.Breathing
 import com.wanderwildwood.nikka.sit.Sitting
@@ -121,8 +122,14 @@ fun PracticeApp() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Tabs(c: AppState, tab: Int, onTab: (Int) -> Unit, onSettings: () -> Unit, onHabit: (Long) -> Unit, onArrange: () -> Unit) {
-    // Back from Sit, Breathe or the log goes to Today first, as from any tabbed screen of these apps.
-    BackHandler(enabled = tab != 0) { onTab(0) }
+    // Read each time the tabs come back: Settings, where they are hidden, is a screen of its own.
+    val context = LocalContext.current
+    val hidden = remember { Prefs(context).hiddenTabs }
+    val shown = TabChoice.shown(hidden)
+    val current = TabChoice.current(tab, hidden)
+    // Back from Sit, Breathe or the log goes to Today first (or the first tab that shows), as
+    // from any tabbed screen of these apps.
+    BackHandler(enabled = current != shown.first()) { onTab(shown.first()) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
@@ -132,12 +139,9 @@ private fun Tabs(c: AppState, tab: Int, onTab: (Int) -> Unit, onSettings: () -> 
             TopAppBarMMD(
                 title = {
                     StoneTabs(
-                        labels = listOf(
-                            stringResource(R.string.tab_today), stringResource(R.string.tab_sit),
-                            stringResource(R.string.tab_breathe), stringResource(R.string.tab_log),
-                        ),
-                        selected = tab,
-                        onSelect = onTab,
+                        labels = shown.map { tabName(it) },
+                        selected = shown.indexOf(current),
+                        onSelect = { onTab(shown[it]) },
                         rule = false,
                     )
                 },
@@ -146,12 +150,29 @@ private fun Tabs(c: AppState, tab: Int, onTab: (Int) -> Unit, onSettings: () -> 
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            when (tab) {
-                0 -> TodayTab(c, onHabit = onHabit, onSit = { onTab(1) }, onArrange = onArrange)
-                1 -> SitTab(c)
-                2 -> BreatheTab()
+            when (current) {
+                TabChoice.TODAY -> TodayTab(
+                    c, onHabit = onHabit, onArrange = onArrange,
+                    // Meditation's box goes to Sit; with Sit hidden, to meditation's own page.
+                    onSit = {
+                        if (TabChoice.SIT in shown) onTab(TabChoice.SIT)
+                        else c.store.habits().firstOrNull { it.builtin }?.let { onHabit(it.id) }
+                    },
+                )
+                TabChoice.SIT -> SitTab(c)
+                TabChoice.BREATHE -> BreatheTab()
                 else -> LogTab(c, onHabit = onHabit)
             }
         }
     }
 }
+
+@Composable
+internal fun tabName(tab: Int): String = stringResource(
+    when (tab) {
+        TabChoice.TODAY -> R.string.tab_today
+        TabChoice.SIT -> R.string.tab_sit
+        TabChoice.BREATHE -> R.string.tab_breathe
+        else -> R.string.tab_log
+    },
+)

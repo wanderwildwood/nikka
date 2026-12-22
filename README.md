@@ -113,6 +113,15 @@ delete it, which asks for a second press.
 with the phone left at home. Pick the day (today or earlier), the time it began, the minutes
 and a note if you like; it ticks meditation for that day like any other sitting.
 
+## Tabs and dark mode
+
+**Settings → Tabs to show** hides the tabs you do not use: only Breathe, say, or everything but
+the log. One always stays. Nothing in a hidden tab is lost, and it is all there when the tab is
+shown again.
+
+**Settings → Dark mode** follows the phone unless you choose On or Off: the phone's own dark
+setting where it has one, or the dark switch in Home.
+
 ## Backup
 
 **Settings → Save a backup** writes habits with their cues, ticks, rest days and the log as one JSON file, wherever you

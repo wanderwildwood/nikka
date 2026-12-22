@@ -249,6 +249,9 @@
     <string name="settings_breathe_heading">Breathe</string>
     <string name="settings_today_heading">Today</string>
     <string name="settings_display_heading">Display</string>
+    <!-- A heading over one switch for each tab: Today, Sit, Breathe, Log -->
+    <string name="settings_tabs_heading">Tabs to show</string>
+    <string name="settings_tabs_one_stays">One tab has to stay</string>
     <string name="breath_pattern_title">Breathing pattern</string>
     <string name="breath_pattern_change">Pattern: %1$s. Change</string>
     <string name="breath_box_named">Box, %1$s</string>
@@ -360,6 +363,9 @@
     <string name="privacy_rights">Under the GDPR you can ask to see the data held about you, to have it corrected or deleted, to limit or object to its use, to take a copy with you, to withdraw consent, and to complain to a data protection authority. Since the app keeps what it stores only on your phone, you can do most of this yourself: delete a sitting or a habit in the app, save a copy with Save a backup, clear the app\'s data in Android\'s settings, or uninstall the app.</string>
     <!-- /shared-about -->
     <string name="settings_dark">Dark mode</string>
+    <string name="dark_follow">Follow the phone</string>
+    <string name="dark_on">On</string>
+    <string name="dark_off">Off</string>
     <string name="page_arrow_previous">Previous page</string>
     <string name="page_arrow_next">Next page</string>
     <string name="selection_more">More</string>

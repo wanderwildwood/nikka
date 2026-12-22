@@ -57,6 +57,11 @@ class Prefs(context: Context) {
         get() = p.getBoolean("show_meditation", true)
         set(v) = p.edit().putBoolean("show_meditation", v).apply()
 
+    /** The tabs hidden from the bar, by number (see TabChoice); none to begin with. */
+    var hiddenTabs: Set<Int>
+        get() = p.getStringSet("hidden_tabs", emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
+        set(v) = p.edit().putStringSet("hidden_tabs", v.map { it.toString() }.toSet()).apply()
+
     /** How much of a habit's history its page shows: 0 a week, 1 a month, 2 a year (see Span). */
     var habitSpan: Int
         get() = p.getInt("habit_span", 1)

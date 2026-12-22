@@ -44,6 +44,9 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
     var ringing by remember { mutableStateOf(false) }
     var showStreaks by remember { mutableStateOf(prefs.showStreaks) }
     var showMeditation by remember { mutableStateOf(prefs.showMeditation) }
+    var hiddenTabs by remember { mutableStateOf(prefs.hiddenTabs) }
+    var dark by remember { mutableStateOf(DarkChoice.read(context)) }
+    var pickDark by remember { mutableStateOf(false) }
 
     // Read again on every return from the phone's settings, where these are changed.
     var checks by remember { mutableIntStateOf(0) }
@@ -153,11 +156,24 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
                     showMeditation = on
                 }
             }
+            // Forum review t/16213 #13: the parts of the app someone does not use, out of the bar.
+            item(key = "tabs_heading") { Heading(stringResource(R.string.settings_tabs_heading)) }
+            for (tab in TabChoice.ALL) {
+                item(key = "tab_$tab") {
+                    SwitchRow(tabName(tab), tab !in hiddenTabs) { on ->
+                        val next = TabChoice.switched(tab, on, hiddenTabs)
+                        if (next == null) {
+                            Notice.say(context, R.string.settings_tabs_one_stays)
+                        } else {
+                            prefs.hiddenTabs = next
+                            hiddenTabs = next
+                        }
+                    }
+                }
+            }
             item(key = "display_heading") { Heading(stringResource(R.string.settings_display_heading)) }
             item(key = "dark") {
-                SwitchRow(stringResource(R.string.settings_dark), DarkMode.on) {
-                    DarkMode.set(context, it)
-                }
+                SettingRow(stringResource(R.string.settings_dark), darkName(dark)) { pickDark = true }
             }
             item(key = "backup") { Heading(stringResource(R.string.settings_backup_heading)) }
             item(key = "save") {
@@ -173,4 +189,19 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
         }
     }
     if (about) AboutDialog(onDismiss = { about = false })
+    if (pickDark) {
+        OptionsDialog(
+            stringResource(R.string.settings_dark), DarkChoice.values().map { it to darkName(it) }, dark,
+            onPick = { DarkChoice.choose(context, it); dark = it }, onDismiss = { pickDark = false },
+        )
+    }
 }
+
+@Composable
+private fun darkName(choice: DarkChoice): String = stringResource(
+    when (choice) {
+        DarkChoice.FOLLOW -> R.string.dark_follow
+        DarkChoice.ON -> R.string.dark_on
+        DarkChoice.OFF -> R.string.dark_off
+    },
+)
