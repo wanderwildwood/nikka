@@ -243,7 +243,7 @@
     <!-- Said along the foot of the screen when the breathing tones would not play -->
     <string name="tones_failed">The breathing tones could not play.</string>
     <string name="settings_dnd">Do not disturb while sitting</string>
-    <string name="settings_dnd_note">Alarms only, so the bells still ring</string>
+    <string name="settings_dnd_note">Alarms only, so the bells still ring, unless the phone is on total silence</string>
     <!-- The name of Practice's own rule in the phone's Do Not Disturb settings, and under it when it is on -->
     <string name="quiet_rule_name">Sitting in Practice</string>
     <string name="quiet_rule_when">During a sitting</string>
