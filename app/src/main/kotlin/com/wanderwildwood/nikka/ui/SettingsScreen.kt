@@ -179,10 +179,10 @@ fun SettingsScreen(c: AppState, onBack: () -> Unit) {
                 }
             }
             item(key = "display_heading") { Heading(stringResource(R.string.settings_display_heading)) }
-            item(key = "dark") {
+            if (DarkMode.ownSwitch(context)) item(key = "dark") {
                 SettingRow(stringResource(R.string.settings_dark), darkName(dark)) { pickDark = true }
             }
-            item(key = "size") {
+            if (!DarkMode.phoneDecides(context)) item(key = "size") {
                 SettingRow(stringResource(R.string.settings_text_size), sizeName(size)) { pickSize = true }
             }
             item(key = "backup") { Heading(stringResource(R.string.settings_backup_heading)) }

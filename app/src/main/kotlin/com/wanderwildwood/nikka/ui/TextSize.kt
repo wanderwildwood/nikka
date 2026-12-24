@@ -23,7 +23,8 @@ enum class TextSize(internal val times: Float) {
 
         fun named(name: String?): TextSize = values().firstOrNull { it.name == name } ?: NORMAL
 
-        fun read(context: Context): TextSize = named(prefs(context).getString(KEY, null))
+        /** Normal on KompaktOS, where the phone sets the size for every app; the choice kept here waits. */
+        fun read(context: Context): TextSize = if (DarkMode.phoneDecides(context)) NORMAL else named(prefs(context).getString(KEY, null))
 
         fun choose(context: Context, size: TextSize) = prefs(context).edit().putString(KEY, size.name).apply()
 

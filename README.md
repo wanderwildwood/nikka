@@ -129,6 +129,8 @@ setting where it has one, or the dark switch in Home.
 **Settings → Text size** is Normal, Large or Larger, on top of the phone's own font size where it
 has that setting.
 
+On KompaktOS, dark mode and text size are set once for the whole phone, so neither row is shown there.
+
 ## Backup
 
 **Settings → Save a backup** writes habits with their cues, ticks, rest days and the log as one JSON file, wherever you
