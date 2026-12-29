@@ -1,11 +1,11 @@
 package com.wanderwildwood.nikka.ui
 
+import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,26 +17,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import android.content.Context
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.checkbox.CheckboxMMD
 import com.mudita.mmd.components.divider.HorizontalDividerMMD
@@ -48,11 +56,6 @@ import com.wanderwildwood.nikka.data.Prefs
 import com.wanderwildwood.nikka.data.Stats
 import java.time.LocalDate
 import java.time.ZoneId
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 /** The days a habit was done: ticked by hand, or for meditation, any day with a sitting. */
 fun doneDays(c: AppState, h: Habit): Set<LocalDate> =
@@ -126,6 +129,7 @@ fun TodayTab(c: AppState, onHabit: (Long) -> Unit, onSit: () -> Unit, onArrange:
                         TextMMD(text = row.line, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     val done = row.mark == DayMark.DONE
+                    val name = habitName(h)
                     val press = { if (h.builtin) onSit() else c.store.setTick(h.id, c.today, !done) }
                     // CheckboxMMD takes every press on itself even with no handler, so the
                     // handler goes to it as well as to the margin round it.
@@ -137,7 +141,7 @@ fun TodayTab(c: AppState, onHabit: (Long) -> Unit, onSit: () -> Unit, onArrange:
                         contentAlignment = Alignment.Center,
                     ) {
                         if (row.mark == DayMark.RESTED) RestBox(Modifier.clickable(onClick = press))
-                        else CheckboxMMD(checked = done, onCheckedChange = { press() })
+                        else CheckboxMMD(checked = done, onCheckedChange = { press() }, modifier = Modifier.semantics { contentDescription = name; toggleableState = ToggleableState(done) })
                     }
                     Spacer(Modifier.width(8.dp))
                 }
