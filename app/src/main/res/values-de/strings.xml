@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Practice</string>
+
+    <!-- Screen-reader labels for the top-bar and grid buttons -->
+    <string name="cd_back">Zurück</string>
+    <string name="cd_about">Über</string>
+    <string name="cd_settings">Einstellungen</string>
+    <string name="cd_edit">Diese Gewohnheit ändern</string>
+    <string name="cd_previous_month">Vorheriger Monat</string>
+    <string name="cd_next_month">Nächster Monat</string>
+
+    <!-- Shared words -->
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="set">Festlegen</string>
+    <string name="done">Fertig</string>
+    <string name="none">Keine</string>
+    <string name="cannot_open">Dieses Telefon hat nichts, womit sich das öffnen lässt.</string>
+    <!-- The built-in habit, ticked by any sitting -->
+    <string name="meditation">Meditation</string>
+    <!-- A length, short: "20 min" -->
+    <string name="minutes_short">%1$s min</string>
+    <!-- A sitting under a minute: "40 sec" -->
+    <string name="seconds_short">%1$s s</string>
+    <!-- A sitting ended early: "12 min of 20" (the second is the planned minutes), or "40 sec of 20 min" -->
+    <string name="sat_of">%1$s von %2$s</string>
+    <!-- When a sitting began: "Sat 17 Oct, 07:20" -->
+    <string name="day_time">%1$s, %2$s</string>
+
+    <!-- The tabs (Breathe is with the breathing strings below) -->
+    <string name="tab_sit">Sitzen</string>
+    <string name="tab_today">Heute</string>
+    <string name="tab_log">Protokoll</string>
+
+    <!-- ============================================================ -->
+    <!-- Sit tab -->
+
+    <!-- Beside the big figure of the length: "20 minutes" -->
+    <plurals name="minutes_word">
+        <item quantity="one">Minute</item>
+        <item quantity="other">Minuten</item>
+    </plurals>
+    <!-- The last of the length choices, for any other length -->
+    <string name="sit_other">Andere</string>
+    <string name="sit_other_title">Dauer des Sitzens</string>
+    <string name="sit_other_minutes">Minuten</string>
+    <!-- A wait before the first bell, to settle -->
+    <string name="sit_warmup">Vorlauf</string>
+    <string name="sit_interval">Intervallglocke</string>
+    <plurals name="seconds_long">
+        <item quantity="one">%1$s Sekunde</item>
+        <item quantity="other">%1$s Sekunden</item>
+    </plurals>
+    <plurals name="minutes_long">
+        <item quantity="one">%1$s Minute</item>
+        <item quantity="other">%1$s Minuten</item>
+    </plurals>
+    <plurals name="every_minutes">
+        <item quantity="one">Jede Minute</item>
+        <item quantity="other">Alle %1$s Minuten</item>
+    </plurals>
+    <string name="sit_exact">Glocken können nicht pünktlich läuten: Exakte Alarme sind für Practice ausgeschaltet</string>
+    <string name="sit_exact_allow">Erlauben</string>
+    <string name="sit_start">Starten</string>
+    <!-- The circle on the Sit tab, read aloud: "Length: 20 minutes. Change" -->
+    <string name="sit_length_change">Dauer: %1$s %2$s. Ändern</string>
+    <!-- Under the circle: when the bells ring -->
+    <string name="sit_bells_plain">Glocken zu Beginn und am Ende</string>
+    <plurals name="sit_bells_interval">
+        <item quantity="one">Glocken zu Beginn, am Ende und jede Minute</item>
+        <item quantity="other">Glocken zu Beginn, am Ende und alle %1$s Minuten</item>
+    </plurals>
+    <!-- Under the circle, when a warm-up is set: "Warm-up: 30 seconds" -->
+    <string name="sit_summary_warmup">Vorlauf: %1$s</string>
+
+    <!-- ============================================================ -->
+    <!-- While sitting: white text on a dark screen -->
+
+    <string name="session_warming">Ankommen</string>
+    <string name="session_first_bell">Die Glocke läutet um %1$s</string>
+    <string name="session_sitting">Sitzen</string>
+    <string name="session_until">Bis %1$s</string>
+    <string name="session_hold">Zum Pausieren überall gedrückt halten</string>
+    <string name="paused_title">Pausiert</string>
+    <string name="paused_before_bell">Vor der ersten Glocke</string>
+    <string name="paused_sat">Bisher %1$s gesessen</string>
+    <string name="paused_sat_under_minute">Bisher weniger als eine Minute gesessen</string>
+    <string name="paused_go_on">Weiter</string>
+    <string name="paused_end">Sitzen beenden</string>
+
+    <!-- ============================================================ -->
+    <!-- Breathing: its tab, its settings, and the breathing screen -->
+
+    <string name="tab_breathe">Atmen</string>
+    <!-- Under the figure "4 · 7 · 8": what each number is -->
+    <string name="breath_in_short">ein</string>
+    <string name="breath_hold_short">halten</string>
+    <string name="breath_out_short">aus</string>
+    <!-- Holding with the lungs empty, after breathing out -->
+    <string name="breath_rest_short">halten</string>
+    <!-- Under the figure: "in · hold · out, 3 breaths a minute" -->
+    <string name="breath_line">%1$s, %2$s</string>
+    <plurals name="breaths_a_minute">
+        <item quantity="one">%1$d Atemzug pro Minute</item>
+        <item quantity="other">%1$d Atemzüge pro Minute</item>
+    </plurals>
+    <!-- For a pattern slower than two breaths a minute -->
+    <plurals name="breath_every_seconds">
+        <item quantity="one">ein Atemzug jede Sekunde</item>
+        <item quantity="other">ein Atemzug alle %1$d Sekunden</item>
+    </plurals>
+    <!-- The pattern with equal sides: in, hold, out, hold -->
+    <string name="breath_other_title">Dein eigenes Muster</string>
+    <string name="breath_field_in">Einatmen (Sekunden)</string>
+    <string name="breath_field_hold">Voll halten (Sekunden)</string>
+    <string name="breath_field_out">Ausatmen (Sekunden)</string>
+    <string name="breath_field_rest">Leer halten (Sekunden)</string>
+    <string name="breath_other_range">Ein und aus 1 bis %1$d Sekunden, Halten 0 bis %1$d.</string>
+    <string name="breath_length">Dauer</string>
+    <!-- Under Length: "5 minutes, 16 rounds" -->
+    <string name="breath_length_value">%1$s, %2$s</string>
+    <string name="breath_cue">Signal</string>
+    <string name="cue_vibrate">Vibrieren</string>
+    <string name="cue_tone">Leiser Ton</string>
+    <string name="cue_both">Vibrieren und Ton</string>
+    <string name="cue_screen">Nur Bildschirm</string>
+    <!-- Said large on the breathing screen -->
+    <string name="breath_now_in">Einatmen</string>
+    <string name="breath_now_hold">Halten</string>
+    <string name="breath_now_out">Ausatmen</string>
+    <string name="breath_round">Runde %1$d von %2$d</string>
+    <string name="breath_done">Fertig</string>
+    <plurals name="breath_done_rounds">
+        <item quantity="one">%1$d Runde</item>
+        <item quantity="other">%1$d Runden</item>
+    </plurals>
+    <string name="breath_tap_close">Zum Schließen überall tippen</string>
+    <!-- At the foot of the breathing screen when a sitting follows the breathing -->
+    <string name="breath_hold_to_sit">Zum Starten des Sitzens überall gedrückt halten</string>
+    <!-- Breathing as the warm-up of a sitting: a choice in the Sit tab's Warm-up, "Breathe 2 minutes" -->
+    <string name="sit_warmup_breathe">%1$s atmen</string>
+    <!-- Under Warm-up on the Sit tab: "Breathe 4 · 7 · 8, 2 minutes" -->
+    <string name="sit_warmup_breathe_row">%1$s atmen, %2$s</string>
+
+    <!-- The notification while a sitting runs -->
+    <string name="channel_sitting">Während des Sitzens</string>
+    <string name="notify_warming">Ankommen. Die erste Glocke läutet um %1$s.</string>
+    <string name="notify_sitting">Sitzen bis %1$s</string>
+    <string name="notify_ended">Das Sitzen ist beendet</string>
+    <string name="notify_paused">Das Sitzen ist pausiert</string>
+
+    <!-- After a sitting -->
+    <!-- "07:20 to 07:40" -->
+    <string name="end_span">%1$s bis %2$s</string>
+    <string name="end_note">Notiz</string>
+    <string name="end_note_hint">Eine Zeile dazu, wenn du magst</string>
+
+    <!-- ============================================================ -->
+    <!-- Today tab and habits -->
+
+    <!-- Under a habit meant some days a week: "2 of 3 this week" -->
+    <string name="today_of_week">%1$s von %2$s diese Woche</string>
+    <string name="today_add">Gewohnheit hinzufügen</string>
+    <plurals name="streak_days">
+        <item quantity="one">%1$s Tag in Folge</item>
+        <item quantity="other">%1$s Tage in Folge</item>
+    </plurals>
+    <plurals name="streak_weeks">
+        <item quantity="one">%1$s Woche in Folge</item>
+        <item quantity="other">%1$s Wochen in Folge</item>
+    </plurals>
+    <string name="habit_new">Eine neue Gewohnheit</string>
+    <string name="habit_edit">Gewohnheit ändern</string>
+    <string name="habit_name">Name</string>
+    <string name="habit_name_hint">Spazieren, lesen, dehnen</string>
+    <string name="habit_daily">Jeden Tag</string>
+    <string name="habit_weekly">An einigen Tagen der Woche</string>
+    <string name="habit_times_a_week">%1$s Mal pro Woche</string>
+    <string name="habit_delete">Diese Gewohnheit löschen</string>
+    <string name="habit_delete_armed">Löschen — die Haken gehen mit; noch einmal tippen</string>
+
+    <!-- ============================================================ -->
+    <!-- A habit's statistics -->
+
+    <!-- Under the big streak figures: "days in a row now", "days at most" -->
+    <string name="stats_current">%1$s in Folge</string>
+    <string name="stats_longest">Höchstens %1$s in Folge</string>
+    <plurals name="days_word">
+        <item quantity="one">Tag</item>
+        <item quantity="other">Tage</item>
+    </plurals>
+    <plurals name="weeks_word">
+        <item quantity="one">Woche</item>
+        <item quantity="other">Wochen</item>
+    </plurals>
+    <!-- Under the streaks of a habit meant some days a week -->
+    <plurals name="times_a_week_goal">
+        <item quantity="one">Eine Woche zählt, wenn sie einmal geschafft ist.</item>
+        <item quantity="other">Eine Woche zählt, wenn sie %1$s Mal geschafft ist.</item>
+    </plurals>
+    <string name="stats_totals">Summen</string>
+    <string name="stats_this_week">Diese Woche</string>
+    <string name="stats_this_month">Dieser Monat</string>
+    <string name="stats_all_time">Insgesamt</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$s Tag</item>
+        <item quantity="other">%1$s Tage</item>
+    </plurals>
+    <plurals name="sittings_count">
+        <item quantity="one">%1$s Sitzung</item>
+        <item quantity="other">%1$s Sitzungen</item>
+    </plurals>
+    <!-- "4 sittings, 80 min" -->
+    <string name="stats_sittings_minutes">%1$s, %2$s</string>
+    <string name="stats_tap_a_day">Ein Tippen an einem Tag setzt einen Haken, ein zweites markiert ihn als Ruhetag (Strich), ein drittes löscht ihn.</string>
+    <string name="stats_minutes_per_day">Minuten pro Tag</string>
+
+    <!-- ============================================================ -->
+    <!-- Log tab -->
+
+    <string name="log_empty">Noch nichts hier. Jede Sitzung wird hier eingetragen, wenn sie endet, und jede Gewohnheit an dem Tag, an dem sie erledigt ist.</string>
+    <!-- In the dialog for one sitting: "Planned 20 min" -->
+    <string name="log_planned">Geplant %1$s</string>
+    <string name="log_minutes_sat">Gesessene Minuten</string>
+    <string name="log_delete">Löschen</string>
+    <string name="log_delete_armed">Löschen — noch einmal tippen</string>
+
+    <!-- ============================================================ -->
+    <!-- Settings -->
+
+    <string name="settings_title">Einstellungen</string>
+    <!-- On a Kompakt: DuraSpeed shuts apps down, which cancels the bells. Pressing it opens DuraSpeed's App info, where Open shows its list -->
+    <string name="settings_duraspeed">Die DuraSpeed-Einstellung des Telefons kann Practice beenden und damit die Glocken. Öffne DuraSpeed, tippe auf Öffnen und schalte Practice ein.</string>
+    <string name="settings_duraspeed_open">DuraSpeed öffnen</string>
+    <!-- Under the DuraSpeed row: pressing it says Practice is now switched on there -->
+    <string name="settings_duraspeed_done">Das habe ich erledigt</string>
+    <string name="settings_try_bell">Glocke ausprobieren</string>
+    <string name="settings_bell_volume">Sie läutet in der Wecklautstärke des Telefons</string>
+    <string name="settings_bell_ringing">Läutet</string>
+    <!-- Said along the foot of the screen when the bowl's sound would not play -->
+    <string name="bell_failed">Die Glocke konnte nicht abgespielt werden.</string>
+    <!-- Said along the foot of the screen when the breathing tones would not play -->
+    <string name="tones_failed">Die Atemtöne konnten nicht abgespielt werden.</string>
+    <string name="settings_dnd">Nicht stören während des Sitzens</string>
+    <string name="settings_dnd_note">Nur Wecker, damit die Glocken noch läuten, außer das Telefon ist ganz stumm</string>
+    <!-- The name of Practice's own rule in the phone's Do Not Disturb settings, and under it when it is on -->
+    <string name="quiet_rule_name">Sitzen in Practice</string>
+    <string name="quiet_rule_when">Während einer Sitzung</string>
+    <string name="settings_backup_heading">Sicherung</string>
+    <string name="settings_sit_heading">Sitzen</string>
+    <string name="settings_breathe_heading">Atmen</string>
+    <string name="settings_today_heading">Heute</string>
+    <string name="settings_display_heading">Anzeige</string>
+    <!-- A heading over one switch for each tab: Today, Sit, Breathe, Log -->
+    <string name="settings_tabs_heading">Anzuzeigende Tabs</string>
+    <string name="settings_tabs_one_stays">Ein Tab muss bleiben</string>
+    <string name="breath_pattern_title">Atemmuster</string>
+    <string name="breath_pattern_change">Muster: %1$s. Ändern</string>
+    <string name="breath_box_named">Kasten, %1$s</string>
+    <string name="settings_save_backup">Sicherung speichern</string>
+    <string name="settings_save_backup_note">Gewohnheiten, Haken und Protokoll in einer Datei, wo du möchtest</string>
+    <string name="settings_restore">Aus einer Sicherung wiederherstellen</string>
+    <string name="settings_restore_armed">Wiederherstellen — das ersetzt alles hier; noch einmal tippen</string>
+    <string name="backup_saved">Gespeichert.</string>
+    <string name="backup_not_saved">Die Sicherung konnte dort nicht geschrieben werden.</string>
+    <string name="restore_done">Wiederhergestellt.</string>
+    <string name="restore_not_ours">Diese Datei ist keine Practice-Sicherung. Nichts wurde geändert.</string>
+
+    <!-- ============================================================ -->
+    <!-- About -->
+
+    <string name="about_title">Practice %1$s</string>
+    <string name="about_what">Ein Meditations-Timer und ein Gewohnheits-Tracker. Was du erfasst, bleibt auf dem Telefon: Die App hat keine Internetberechtigung.</string>
+    <string name="about_sound">Klangschale für diese App erstellt, GPL v3</string>
+    <string name="about_feed_the_llamas">Lamas füttern</string>
+    <string name="about_close">Schließen</string>
+    <string name="licences_title">Lizenzen</string>
+    <string name="licences_source_head">Quellcode</string>
+    <string name="licences_no_text">%s braucht hier keinen Lizenztext.</string>
+    <string name="licences_licence">Practice ist freie Software: GPL-3.0-only, Urheberrecht wander wildwood. Worauf es aufbaut, behält seine eigenen Lizenzen, unten aufgeführt.</string>
+    <string name="licences_back">Zurück</string>
+    <string name="about_no_browser_address">Kein Browser installiert. Die Adresse ist %1$s.</string>
+    <string name="about_privacy_head">Datenschutz</string>
+    <string name="about_privacy">Diese App sammelt nichts und sendet nichts irgendwohin: Sie hat keine Internetberechtigung. Deine Gewohnheiten, Haken, das Protokoll der Sitzungen und Atemübungen (mit Muster und etwaigen Notizen einer Atemübung) und ihre Einstellungen bleiben in ihrem eigenen privaten Speicher auf dem Telefon; eine Deinstallation entfernt sie, und die App ist nicht in Telefonsicherungen enthalten. Wenn Home installiert ist, fragt die App Home, ob dessen Dunkelmodus-Schalter an ist; mehr liest sie nicht von Home, und sie sendet Home nichts. „Sicherung speichern“ schreibt Gewohnheiten, Haken und Protokoll als eine Datei nur dorthin, wo du möchtest, wenn du es drückst. Ihre Berechtigungen gelten nur für die Glocken und die Atemsignale: exakte Alarme, damit die Glocken pünktlich läuten, ein Vordergrunddienst und Wake Lock, damit sie bei ausgeschaltetem Bildschirm läuten, eine Benachrichtigung während einer laufenden Sitzung, Vibration, um jeden Atemzug zu markieren, wenn du dieses Signal wählst, und, nur wenn du es einschaltest, Zugriff auf „Nicht stören“ für eine eigene Regel, die während einer Sitzung nur Wecker durchlässt; sowie die Meldung, dass das Telefon neu gestartet wurde, damit eine dadurch unterbrochene Sitzung endet, und mit ihr ihr „Nicht stören“. Es gibt keine Werbung, keine Analyse und kein Tracking. „Lamas füttern“ in Über öffnet eine Spendenseite (square.link) in deinem Browser, nur wenn du sie drückst. Die App sendet dorthin nichts; wenn du spendest, wird die Zahlung auf dieser Seite von Square abgewickelt, nicht von dieser App.</string>
+    <string name="about_terms_head">Bedingungen</string>
+    <string name="about_terms">Diese App ist freie Software unter der GNU General Public License, ausschließlich Version 3. Sie kommt ohne Gewähr, soweit das Gesetz es zulässt. Sie ist ein Timer und ein Tagebuch, keine Therapie und kein medizinischer Rat und kein Ersatz für Betreuung. Eine Spende über „Lamas füttern“ ist freiwillig und schaltet nichts frei: Die App ist mit und ohne dieselbe.</string>
+    <string name="habit_name_needed">Gib ihr einen Namen.</string>
+    <string name="sit_other_range">Gib eine ganze Zahl Minuten ein, 1 bis %1$d.</string>
+    <string name="day_done">Erledigt</string>
+    <string name="day_not_done">Nicht erledigt</string>
+    <string name="settings_duraspeed_done_note">Das Telefon teilt der App nicht mit, ob es geklappt hat; tippe hier, um den Hinweis auszublenden.</string>
+    <string name="licences_full_head">Vollständige Texte</string>
+    <string name="licences_full_gpl">GNU General Public License v3 (Volltext)</string>
+    <string name="licences_full_apache">Apache License 2.0 (Volltext)</string>
+    <string name="licences_full_ofl">SIL Open Font License 1.1 (Volltext)</string>
+    <!-- ============================================================ -->
+    <!-- 0.2.0: rest days, the last-30 line, cues, and sittings added by hand -->
+
+    <!-- Long press on a habit on Today: mark today -->
+    <string name="mark_done_today">Heute erledigt</string>
+    <string name="mark_rest_today">Heute Ruhetag</string>
+    <string name="mark_clear">Löschen</string>
+    <string name="mark_clear_rest">Ruhetag aufheben</string>
+    <string name="mark_rest_note">Ein Ruhetag hält die Serie am Laufen, ohne zu ihr zu zählen.</string>
+    <!-- Meditation's dialog when today already has a sitting -->
+    <string name="mark_sat_today">Die heutige Sitzung hat es abgehakt.</string>
+    <string name="close">Schließen</string>
+    <!-- Screen-reader state of a rested day -->
+    <string name="day_rested">Ruhetag</string>
+    <!-- Under meditation's month of days -->
+    <string name="stats_tap_a_day_meditation">Ein Tippen an einem Tag ohne Sitzung markiert ihn als Ruhetag (Strich) oder hebt die Markierung auf.</string>
+    <!-- The gentler measure: "18 of the last 30 days" -->
+    <string name="recent_line">%1$s der letzten %2$s Tage</string>
+    <!-- On a habit's page when nothing was done in that time: a new habit, most often -->
+    <string name="recent_none">Noch nichts in den letzten %1$s Tagen</string>
+    <!-- Under the big figure when it is the last-30 count: "of the last 30 days" -->
+    <string name="recent_label">der letzten %1$s Tage</string>
+    <!-- Added to the last-30 line: "18 of the last 30 days, 2 rested" -->
+    <plurals name="recent_rested">
+        <item quantity="one">%1$s, %2$s Ruhetag</item>
+        <item quantity="other">%1$s, %2$s Ruhetage</item>
+    </plurals>
+    <!-- A cue before the habit's line: "After breakfast · 4 days in a row" -->
+    <string name="cue_and_rate">%1$s · %2$s</string>
+    <!-- The habit dialog: when or after what it is done -->
+    <string name="habit_cue">Wann</string>
+    <string name="habit_cue_hint">nach dem Frühstück</string>
+    <!-- Settings -->
+    <string name="settings_show_streaks">Serien anzeigen</string>
+    <string name="settings_show_streaks_note">Wenn aus, zeigt jede Gewohnheit stattdessen die erledigten Tage der letzten 30.</string>
+    <string name="settings_show_meditation">Meditation unter Heute</string>
+    <string name="settings_show_meditation_note">Aus blendet die Zeile aus. Timer und Protokoll funktionieren weiter.</string>
+    <!-- The log: a sitting added by hand, or a change to one -->
+    <string name="log_add">Sitzung hinzufügen</string>
+    <string name="log_habit_rested">%1$s (Ruhetag)</string>
+    <string name="log_add_title">Sitzung hinzufügen</string>
+    <string name="log_edit_title">Sitzung ändern</string>
+    <string name="log_today">Heute</string>
+    <string name="cd_previous_day">Vorheriger Tag</string>
+    <string name="cd_next_day">Nächster Tag</string>
+    <string name="log_hour">Stunde</string>
+    <string name="log_minute">Minute</string>
+    <string name="log_am">AM</string>
+    <string name="log_pm">PM</string>
+    <string name="log_length">Dauer (Minuten)</string>
+    <string name="log_check_time">Das ist keine Uhrzeit auf dieser Uhr.</string>
+    <string name="log_not_yet">Diese Zeit ist noch nicht gekommen.</string>
+    <string name="log_check_length">Gib die Dauer in ganzen Minuten an, 1 bis %1$d.</string>
+    <!-- A breathing session in the log: "Breathing · 4 · 7 · 8 · 5 min" -->
+    <string name="log_breathing_pattern">Atmen · %1$s · %2$s</string>
+    <!-- When the pattern cannot be read: "Breathing · 5 min" -->
+    <string name="log_breathing">Atmen · %1$s</string>
+    <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
+    <string name="about_write_to">Schreib an %1$s</string>
+    <string name="about_no_mail_app">Keine E-Mail-App installiert. Die Adresse ist %1$s.</string>
+    <string name="about_open_drawer">%1$s öffnen</string>
+    <string name="about_close_drawer">%1$s schließen</string>
+    <string name="about_contact_head">Kontakt</string>
+    <string name="about_links_head">Links</string>
+    <string name="privacy_who_title">Wer wir sind</string>
+    <string name="privacy_who">Diese App wird gemacht von wander wildwood, einer unabhängigen Entwicklerin: eine Person, kein Unternehmen. Damit ist wander wildwood verantwortlich für alles, was die App selbst verarbeitet, und das ist sehr wenig: Was du eingibst, bleibt auf diesem Telefon, solange du es nicht selbst irgendwohin sendest, und bei der Entwicklerin kommt nichts an.</string>
+    <string name="privacy_contact_title">Wie du uns erreichst</string>
+    <string name="privacy_contact">Schreib an email@wanderthe.dev, wegen deiner Daten oder wegen allem anderen.</string>
+    <string name="privacy_rights_title">Deine Rechte</string>
+    <string name="privacy_rights">Nach der DSGVO kannst du Auskunft über die zu dir gespeicherten Daten verlangen, ihre Berichtigung oder Löschung, die Einschränkung der Verarbeitung oder Widerspruch dagegen, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Datenschutzaufsicht beschweren. Da die App alles nur auf deinem Telefon speichert, kannst du das meiste selbst tun: eine Sitzung oder eine Gewohnheit in der App löschen, mit „Sicherung speichern“ eine Kopie speichern, die App-Daten in den Android-Einstellungen löschen oder die App deinstallieren.</string>
+    <string name="privacy_basis_title">Rechtsgrundlage und Speicherdauer</string>
+    <string name="privacy_basis">Die App liefert der Entwicklerin keine personenbezogenen Daten, daher braucht sie dafür keine Rechtsgrundlage nach der DSGVO. Was die App auf diesem Telefon tut, tut sie für dich und deinen eigenen Gebrauch.</string>
+    <string name="privacy_kept">Was die App auf diesem Telefon speichert, bleibt, bis du es löschst, die App-Daten in den Android-Einstellungen löschst oder die App deinstallierst. Was außerhalb der App gespeichert, geteilt oder synchronisiert wurde, bleibt dort, bis es dort entfernt wird.</string>
+    <string name="legal_updated">Zuletzt aktualisiert am 29. Dezember 2026.</string>
+    <!-- /shared-about -->
+    <string name="settings_dark">Dunkelmodus</string>
+    <string name="dark_follow">Dem Telefon folgen</string>
+    <string name="dark_on">An</string>
+    <string name="dark_off">Aus</string>
+    <string name="settings_text_size">Textgröße</string>
+    <string name="text_size_normal">Normal</string>
+    <string name="text_size_large">Groß</string>
+    <string name="text_size_larger">Größer</string>
+    <string name="page_arrow_previous">Vorherige Seite</string>
+    <string name="page_arrow_next">Nächste Seite</string>
+    <string name="selection_more">Mehr</string>
+    <!-- ============================================================ -->
+    <!-- Habits put in order and archived; a habit's days by week, month and year -->
+
+    <!-- Under "Add a habit" on Today: opens the page where habits are moved up and down -->
+    <string name="today_arrange">Gewohnheiten anordnen</string>
+    <string name="arrange_title">Gewohnheiten</string>
+    <!-- Screen-reader labels of the two arrows beside a habit: "Move Walk up" -->
+    <string name="cd_move_up">%1$s nach oben verschieben</string>
+    <string name="cd_move_down">%1$s nach unten verschieben</string>
+    <string name="arrange_archive_hint">Um eine Gewohnheit zu archivieren, öffne sie.</string>
+    <!-- The heading over the archived habits, and the word on an archived habit's own page -->
+    <string name="arrange_archived">Archiviert</string>
+    <!-- Beside an archived habit: puts it back on Today -->
+    <string name="arrange_bring_back">Zurückholen</string>
+    <string name="habit_archive">Diese Gewohnheit archivieren</string>
+    <string name="habit_archive_note">Sie verschwindet aus Heute. Ihr Verlauf bleibt erhalten.</string>
+    <string name="habit_unarchive">Zurück nach Heute holen</string>
+    <string name="habit_unarchive_note">Archiviert. Ihr Verlauf bleibt erhalten.</string>
+    <!-- How much of a habit's history is shown at once -->
+    <string name="span_week">Woche</string>
+    <string name="span_month">Monat</string>
+    <string name="span_year">Jahr</string>
+    <!-- Over the seven days of a week: "Week of 12 Oct 2026" -->
+    <string name="span_week_title">Woche ab %1$s</string>
+    <string name="cd_previous_week">Vorherige Woche</string>
+    <string name="cd_next_week">Nächste Woche</string>
+    <string name="cd_previous_year">Vorheriges Jahr</string>
+    <string name="cd_next_year">Nächstes Jahr</string>
+    <!-- Under the year of small squares -->
+    <string name="stats_year_key">Schwarz: erledigt. Leer: nicht erledigt. Strich: Ruhetag. Tippe auf einen Monat, um ihn zu öffnen.</string>
+    <!-- Screen-reader label of one month in the year: "October 2026, 18 days" -->
+    <string name="year_month_said">%1$s, %2$s</string>
+</resources>
